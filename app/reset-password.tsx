@@ -1,18 +1,20 @@
 import {
-  Alert,
-  Keyboard,
-  Pressable,
-  Text,
-  TextInput,
-  TouchableWithoutFeedback,
-  View,
+    Alert,
+    Keyboard,
+    Pressable,
+    Text,
+    TextInput,
+    ScrollView,
+    View,
+    useWindowDimensions,
+    BackHandler,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useFocusEffect  } from "expo-router";
 import * as Linking from "expo-linking";
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback  } from "react";
 
 import { supabase } from "../lib/supabase";
 import { styles } from "../styles/loginStyles";
@@ -23,6 +25,14 @@ import { useTranslation } from "react-i18next";
 
 export default function ResetPasswordScreen() {
   const { theme } = useAppTheme();
+
+  const { fontScale } = useWindowDimensions();
+
+const inputWidth = fontScale >= 1.3
+    ? "100%"
+    : "70%";
+
+const passwordPadding = fontScale >= 1.3 ? 8 : 45;
 
   const { t } = useTranslation();
 
@@ -48,6 +58,44 @@ export default function ResetPasswordScreen() {
 
   const [loading, setLoading] =
     useState(false);
+
+const handleCancelReset = useCallback(async () => {
+    Keyboard.dismiss();
+
+    const { error } = await supabase.auth.signOut({
+        scope: "local",
+    });
+
+    if (error) {
+        console.error("Sign out error:", error.message);
+
+        Alert.alert(
+            t("settings.error"),
+            t("login.genericError")
+        );
+
+        return;
+    }
+
+    router.replace("/");
+}, [t]);
+
+useFocusEffect(
+    useCallback(() => {
+        const subscription = BackHandler.addEventListener(
+            "hardwareBackPress",
+            () => {
+                if (!verifying && !loading) {
+                    void handleCancelReset();
+                }
+
+                return true;
+            }
+        );
+
+        return () => subscription.remove();
+    }, [handleCancelReset, verifying, loading])
+);
 
   useEffect(() => {
     if (!url) {
@@ -144,7 +192,7 @@ export default function ResetPasswordScreen() {
           [
             {
               text: t("resetPassword.backToLogin"),
-              onPress: () => router.replace("/"),
+              onPress: handleCancelReset,
             },
           ]
         );
@@ -240,14 +288,10 @@ export default function ResetPasswordScreen() {
           },
         ]}
       >
-        <View
-          style={[
-            styles.container,
-            {
-              flex: 1,
-              justifyContent: "center",
-            },
-          ]}
+        <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={styles.container}
+            showsVerticalScrollIndicator={false}
         >
           <Text
             style={{
@@ -257,7 +301,7 @@ export default function ResetPasswordScreen() {
           >
             {t("resetPassword.verifying")}
           </Text>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -274,17 +318,16 @@ export default function ResetPasswordScreen() {
       ]}
     >
       <Pressable
-        onPress={() =>
-          router.replace("/")
-        }
-        hitSlop={12}
-        style={{
-          position: "absolute",
-          top: 20,
-          left: 20,
-          zIndex: 10,
-          padding: 8,
-        }}
+          onPress={handleCancelReset}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={t("resetPassword.backToLogin")}
+          style={{
+              alignSelf: "flex-start",
+              marginLeft: 20,
+              marginTop: 10,
+              padding: 8,
+          }}
       >
         <Ionicons
           name="arrow-back"
@@ -293,18 +336,14 @@ export default function ResetPasswordScreen() {
         />
       </Pressable>
 
-      <TouchableWithoutFeedback
-        onPress={Keyboard.dismiss}
+      <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets={true}
+          showsVerticalScrollIndicator={false}
       >
-        <View
-          style={[
-            styles.container,
-            {
-              flex: 1,
-              justifyContent: "center",
-            },
-          ]}
-        >
           <Text
             style={[
               styles.title,
@@ -327,17 +366,19 @@ export default function ResetPasswordScreen() {
           </Text>
 
           <View
-            style={[
-              styles.passwordContainer,
-              passwordError
-                ? styles.inputError
-                : null,
-            ]}
+              style={[
+                  styles.passwordContainer,
+                  { width: inputWidth },
+                  passwordError
+                      ? styles.inputError
+                      : null,
+              ]}
           >
             <TextInput
-              style={
-                styles.passwordInput
-              }
+              style={[
+                  styles.passwordInput,
+                  { paddingLeft: passwordPadding },
+              ]}
               placeholder={t("resetPassword.newPassword")}
               placeholderTextColor="#8F8F8F"
               secureTextEntry={
@@ -372,20 +413,22 @@ export default function ResetPasswordScreen() {
           </View>
 
           <View
-            style={[
-              styles.passwordContainer,
-              passwordError
-                ? styles.inputError
-                : null,
-              {
-                marginTop: 12,
-              },
-            ]}
+              style={[
+                  styles.passwordContainer,
+                  { width: inputWidth },
+                  passwordError
+                      ? styles.inputError
+                      : null,
+                  {
+                      marginTop: 12,
+                  },
+              ]}
           >
             <TextInput
-              style={
-                styles.passwordInput
-              }
+              style={[
+                  styles.passwordInput,
+                  { paddingLeft: passwordPadding },
+              ]}
               placeholder={t("resetPassword.confirmPassword")}
               placeholderTextColor="#8F8F8F"
               secureTextEntry={
@@ -450,23 +493,13 @@ export default function ResetPasswordScreen() {
               handleUpdatePassword
             }
           >
-            <Text
-              style={[
-                styles.continueButtonText,
-                {
-                  textAlign: "center",
-                  flexShrink: 1,
-                  paddingHorizontal: 10,
-                },
-              ]}
-            >
+            <Text style={styles.continueButtonText}>
               {loading
                 ? t("resetPassword.updating")
                 : t("resetPassword.updatePassword")}
             </Text>
           </Pressable>
-        </View>
-      </TouchableWithoutFeedback>
+        </ScrollView>
     </SafeAreaView>
   );
 }

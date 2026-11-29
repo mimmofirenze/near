@@ -139,6 +139,13 @@ useEffect(() => {
             options={{ animation: "slide_from_right" }}
         />
 
+        <Stack.Screen
+            name="reset-password"
+            options={{
+                gestureEnabled: false,
+            }}
+        />
+
       </Stack>
     </>
   );

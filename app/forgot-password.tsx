@@ -1,11 +1,11 @@
 import {
-  Alert,
-  Keyboard,
-  Pressable,
-  Text,
-  TextInput,
-  TouchableWithoutFeedback,
-  View,
+    Alert,
+    Keyboard,
+    Pressable,
+    Text,
+    TextInput,
+    ScrollView,
+    useWindowDimensions,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -24,6 +24,12 @@ import { useTranslation } from "react-i18next";
 export default function ForgotPasswordScreen() {
   const { theme } = useAppTheme();
 
+  const { fontScale } = useWindowDimensions();
+
+  const inputWidth = fontScale >= 1.3
+    ? "100%"
+    : "70%";
+
   const { t } = useTranslation();
 
   const [email, setEmail] = useState("");
@@ -31,6 +37,8 @@ export default function ForgotPasswordScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleResetPassword = async () => {
+    Keyboard.dismiss();
+
     const newEmailError = validateEmail(email);
 
     setEmailError(newEmailError);
@@ -109,15 +117,16 @@ export default function ForgotPasswordScreen() {
     >
       {/* Back arrow */}
       <Pressable
-        onPress={() => router.back()}
-        hitSlop={12}
-        style={{
-          position: "absolute",
-          top: 50,
-          left: 20,
-          zIndex: 10,
-          padding: 8,
-        }}
+          onPress={() => router.back()}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={t("forgotPassword.back")}
+          style={{
+              alignSelf: "flex-start",
+              marginLeft: 20,
+              marginTop: 10,
+              padding: 8,
+          }}
       >
         <Ionicons
           name="arrow-back"
@@ -126,18 +135,14 @@ export default function ForgotPasswordScreen() {
         />
       </Pressable>
 
-      <TouchableWithoutFeedback
-        onPress={Keyboard.dismiss}
+      <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets={true}
+          showsVerticalScrollIndicator={false}
       >
-        <View
-          style={[
-            styles.container,
-            {
-              flex: 1,
-              justifyContent: "center",
-            },
-          ]}
-        >
           <Text
             style={[
               styles.title,
@@ -161,10 +166,11 @@ export default function ForgotPasswordScreen() {
 
           <TextInput
             style={[
-              styles.input,
-              emailError
-                ? styles.inputError
-                : null,
+                styles.input,
+                { width: inputWidth },
+                emailError
+                    ? styles.inputError
+                    : null,
             ]}
             placeholder={t("login.email")}
             placeholderTextColor="#8F8F8F"
@@ -198,23 +204,13 @@ export default function ForgotPasswordScreen() {
             }
             onPress={handleResetPassword}
           >
-            <Text
-              style={[
-                styles.continueButtonText,
-                {
-                  textAlign: "center",
-                  flexShrink: 1,
-                  paddingHorizontal: 10,
-                },
-              ]}
-            >
+            <Text style={styles.continueButtonText}>
               {loading
                 ? t("forgotPassword.sending")
                 : t("forgotPassword.sendEmail")}
             </Text>
           </Pressable>
-        </View>
-      </TouchableWithoutFeedback>
+        </ScrollView>
     </SafeAreaView>
   );
 }
