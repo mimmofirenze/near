@@ -8,6 +8,8 @@ import {
   Pressable,
   Text,
   View,
+  ScrollView,
+  useWindowDimensions,
 } from "react-native";
 
 import ClusteredMapView from "react-native-map-clustering";
@@ -197,6 +199,10 @@ useEffect(() => {
 
   const { t, i18n } = useTranslation();
 
+  const { fontScale, width, height } = useWindowDimensions();
+
+  const isLargeText = fontScale >= 1.3;
+
   const { friendId } = useLocalSearchParams<{
   friendId?: string;
 }>();
@@ -222,6 +228,8 @@ useEffect(() => {
 
   const [selectedFriend, setSelectedFriend] =
     useState<FriendLocation | null>(null);
+
+  const [friendCardHeight, setFriendCardHeight] = useState(0);
 
   const [loadingLocation, setLoadingLocation] =
     useState(true);
@@ -811,8 +819,12 @@ useEffect(() => {
       </ClusteredMapView>
 
       {selectedFriend ? (
-        <View
-          style={{
+    <View
+        onLayout={(event) => {
+            setFriendCardHeight(event.nativeEvent.layout.height);
+        }}
+        style={{
+            maxHeight: height * 0.4,
             position: "absolute",
             left: 16,
             right: 16,
@@ -830,6 +842,10 @@ useEffect(() => {
             elevation: 10,
           }}
         >
+          <ScrollView
+              showsVerticalScrollIndicator={true}
+              bounces={false}
+          >
           <Pressable
             onPress={() =>
               setSelectedFriend(null)
@@ -851,9 +867,11 @@ useEffect(() => {
 
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              paddingRight: 35,
+                flexDirection: isLargeText ? "column" : "row",
+                alignItems: "center",
+                paddingRight: isLargeText ? 0 : 35,
+                paddingTop: isLargeText ? 30 : 0,
+                gap: isLargeText ? 12 : 0,
             }}
           >
             <Image
@@ -870,16 +888,23 @@ useEffect(() => {
                 width: 62,
                 height: 62,
                 borderRadius: 31,
-                marginRight: 14,
+                marginRight: isLargeText ? 0 : 14,
               }}
             />
 
-            <View style={{ flex: 1 }}>
+            <View
+                style={
+                    isLargeText
+                        ? { width: "100%" }
+                        : { flex: 1, minWidth: 0 }
+                }
+            >
               <Text
                 style={{
                   color: theme.text,
                   fontSize: 22,
                   fontFamily: "alanRegular",
+                  textAlign: isLargeText ? "center" : "left",
                 }}
               >
                 {
@@ -894,6 +919,7 @@ useEffect(() => {
                   marginTop: 3,
                   opacity: 0.65,
                   fontFamily: "alanRegular",
+                  textAlign: isLargeText ? "center" : "left",
                 }}
               >
                 ID:{" "}
@@ -909,6 +935,7 @@ useEffect(() => {
                     marginTop: 8,
                     fontSize: 17,
                     fontFamily: "alanRegular",
+                    textAlign: isLargeText ? "center" : "left",
                   }}
                 >
                   {t("home.distanceAway", {
@@ -956,6 +983,7 @@ useEffect(() => {
             style={({ pressed }) => ({
               marginTop: 16,
               paddingVertical: 13,
+              paddingHorizontal: 12,
               borderRadius: 14,
               alignItems: "center",
               backgroundColor: theme.text,
@@ -966,20 +994,27 @@ useEffect(() => {
               style={{
                 color: theme.background,
                 fontFamily: "alanRegular",
+                textAlign: "center",
               }}
             >
               {t("home.viewProfile")}
             </Text>
           </Pressable>
+          </ScrollView>
         </View>
       ) : null}
 
       {showRadiusSelector ? (
-        <View
-          style={{
+    <View
+        style={{
             position: "absolute",
             right: 82,
-            bottom: selectedFriend ? 255 : 24,
+            bottom: selectedFriend ? friendCardHeight + 32 : 24,
+            width: Math.min(
+                isLargeText ? 320 : 248,
+                width - 98
+            ),
+            maxHeight: height * 0.35,
             backgroundColor: theme.background,
             borderRadius: 18,
             padding: 14,
@@ -993,6 +1028,7 @@ useEffect(() => {
             elevation: 8,
           }}
         >
+          <ScrollView showsVerticalScrollIndicator={true}>
           <Text
             style={{
               color: theme.text,
@@ -1005,12 +1041,12 @@ useEffect(() => {
           </Text>
 
           <View
-            style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              gap: 8,
-              width: 220,
-            }}
+              style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: 8,
+                  width: "100%",
+              }}
           >
             {NEARBY_RADIUS_OPTIONS.map((option) => {
               const selected =
@@ -1049,6 +1085,7 @@ useEffect(() => {
               );
             })}
           </View>
+          </ScrollView>
         </View>
       ) : null}
 
@@ -1056,9 +1093,7 @@ useEffect(() => {
         style={{
           position: "absolute",
           right: 18,
-          bottom: selectedFriend
-            ? 255
-            : 24,
+          bottom: selectedFriend ? friendCardHeight + 32 : 24,
           gap: 12,
         }}
       >
