@@ -11,6 +11,7 @@ import {
   View,
   TouchableWithoutFeedback,
   Keyboard,
+  useWindowDimensions,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -92,6 +93,10 @@ export default function FriendsScreen() {
   useAppTheme();
 
   const { t } = useTranslation();
+
+  const { fontScale } = useWindowDimensions();
+
+  const isLargeText = fontScale >= 1.3;
 
   const memoryFriends =
   getMemoryCachedData<
@@ -461,13 +466,18 @@ useEffect(() => {
     rightElement: ReactNode
   ) => (
     <View
-      style={[
-        styles.friendCard,
-        {
-          backgroundColor:
-            colorScheme === "dark" ? "#22212D" : "#FFFCF3",
-        },
-      ]}
+        style={[
+            styles.friendCard,
+            {
+                backgroundColor:
+                    colorScheme === "dark" ? "#22212D" : "#FFFCF3",
+            },
+            isLargeText && {
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 12,
+            },
+        ]}
     >
       <Image
         source={
@@ -479,7 +489,14 @@ useEffect(() => {
       />
 
       <Pressable
-        style={styles.friendInfo}
+        style={[
+            styles.friendInfo,
+            isLargeText && {
+                flex: 0,
+                width: "100%",
+                alignItems: "center",
+            },
+        ]}
         onPress={() =>
           router.push({
             pathname: "/user/[id]",
@@ -487,9 +504,28 @@ useEffect(() => {
           })
         }
       >
-        <View style={styles.nameRow}>
-          <Text style={[styles.name, { color: theme.text }]}>
-            {profile.first_name}
+        <View
+            style={[
+                styles.nameRow,
+                {
+                    flexWrap: "wrap",
+                },
+                isLargeText && {
+                    justifyContent: "center",
+                },
+            ]}
+        >
+          <Text
+              style={[
+                  styles.name,
+                  {
+                      color: theme.text,
+                      flexShrink: 1,
+                      textAlign: isLargeText ? "center" : "left",
+                  },
+              ]}
+          >
+              {profile.first_name}
           </Text>
 
           <Text style={styles.flag}>
@@ -498,15 +534,17 @@ useEffect(() => {
         </View>
 
         <Text
-          style={[
-            styles.username,
-            {
-              color:
-                colorScheme === "dark" ? "#A9A7B2" : "#333333",
-            },
-          ]}
+            style={[
+                styles.username,
+                {
+                    color:
+                        colorScheme === "dark" ? "#A9A7B2" : "#333333",
+                    textAlign: isLargeText ? "center" : "left",
+                    maxWidth: "100%",
+                },
+            ]}
         >
-          ID: {profile.username ?? t("friends.noId")}
+            ID: {profile.username ?? t("friends.noId")}
         </Text>
       </Pressable>
 
@@ -567,9 +605,11 @@ useEffect(() => {
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            automaticallyAdjustKeyboardInsets={true}
         >
           <Text
             style={[
