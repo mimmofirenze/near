@@ -24,32 +24,36 @@ export const styles = StyleSheet.create({
     marginTop: 42,
   },
 
-  searchContainer: {
+searchContainer: {
     flex: 1,
-    height: 40,
+    minWidth: 0,
+    minHeight: 40,
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 11,
     backgroundColor: "#ebeae1",
     paddingHorizontal: 11,
-  },
+},
 
   searchIcon: {
-    marginRight: 16,
+    marginRight: 10,
   },
 
-  searchInput: {
+searchInput: {
     flex: 1,
-    height: "100%",
+    minWidth: 0,
+    paddingVertical: 8,
     fontSize: 15,
     color: "#111111",
-  },
+},
 
-  qrButton: {
+qrButton: {
     marginLeft: 13,
+    minWidth: 48,
+    minHeight: 48,
     justifyContent: "center",
     alignItems: "center",
-  },
+},
 
   list: {
     paddingBottom: 30,
@@ -76,10 +80,11 @@ export const styles = StyleSheet.create({
     borderColor: "#222222",
   },
 
-  friendInfo: {
+friendInfo: {
     flex: 1,
+    minWidth: 0,
     marginLeft: 10,
-  },
+},
 
   nameRow: {
     flexDirection: "row",
@@ -102,15 +107,17 @@ export const styles = StyleSheet.create({
     color: "#111111",
   },
 
-  viewButton: {
+viewButton: {
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 15,
     backgroundColor: "transparent",
     paddingHorizontal: 12,
-  },
+    maxWidth: "100%",
+    flexShrink: 1,
+},
 
-  viewButtonText: {
+viewButtonText: {
     fontSize: 15,
     color: "#111111",
     fontFamily: "alanRegular",
@@ -119,7 +126,8 @@ export const styles = StyleSheet.create({
     overflow: "hidden",
     paddingHorizontal: 14,
     paddingVertical: 7,
-  },
+    textAlign: "center",
+},
 
   addButton: {
     width: 36,
