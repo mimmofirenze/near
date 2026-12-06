@@ -152,18 +152,10 @@ export async function registerAndSavePushToken() {
     }
 
     const { error: saveError } = await supabase
-      .from("push_tokens")
-      .upsert(
-        {
-          user_id: user.id,
-          expo_push_token: token,
-          platform: Platform.OS,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "user_id,expo_push_token",
-        }
-      );
+    .rpc("register_active_push_token", {
+        p_token: token,
+        p_platform: Platform.OS,
+    });
 
     if (saveError) {
       return {
@@ -189,4 +181,11 @@ export async function registerAndSavePushToken() {
           : new Error("Could not save push token."),
     };
   }
+}
+
+export async function removeCurrentPushToken() {
+    const { error } = await supabase
+        .rpc("unregister_active_push_token");
+
+    return { error };
 }

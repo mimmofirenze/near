@@ -2,6 +2,11 @@ import { supabase } from "../lib/supabase";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
 
+import {
+    registerAndSavePushToken,
+    removeCurrentPushToken,
+} from "./notifications";
+
 function normalizeFirstName(name: string) {
   const clean = name.trim();
 
@@ -123,26 +128,52 @@ async function syncSocialFirstName() {
 }
 
 export async function signUp(
-  firstName: string,
-  email: string,
-  password: string
+    firstName: string,
+    email: string,
+    password: string
 ) {
-  return supabase.auth.signUp({
-    email: email.trim().toLowerCase(),
-    password,
-    options: {
-      data: {
-        first_name: firstName.trim(),
-      },
-    },
-  });
+    const result = await supabase.auth.signUp({
+        email: email.trim().toLowerCase(),
+        password,
+        options: {
+            data: {
+                first_name: firstName.trim(),
+            },
+        },
+    });
+
+    if (!result.error && result.data.session) {
+        const { error } = await registerAndSavePushToken();
+
+        if (error) {
+            console.error(
+                "Push registration failed:",
+                error.message
+            );
+        }
+    }
+
+    return result;
 }
 
 export async function signIn(email: string, password: string) {
-  return supabase.auth.signInWithPassword({
-    email: email.trim().toLowerCase(),
-    password,
-  });
+    const result = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+    });
+
+    if (!result.error && result.data.session) {
+        const { error } = await registerAndSavePushToken();
+
+        if (error) {
+            console.error(
+                "Push registration failed:",
+                error.message
+            );
+        }
+    }
+
+    return result;
 }
 
 export async function signInWithGoogle() {
@@ -226,6 +257,16 @@ export async function signInWithGoogle() {
     }
 
     await syncSocialFirstName();
+
+  const { error: pushError } =
+    await registerAndSavePushToken();
+
+if (pushError) {
+    console.error(
+        "Push registration failed:",
+        pushError.message
+    );
+}
 
     return {
       data: sessionData,
@@ -321,6 +362,16 @@ export async function signInWithFacebook() {
 
     await syncSocialFirstName();
 
+  const { error: pushError } =
+    await registerAndSavePushToken();
+
+if (pushError) {
+    console.error(
+        "Push registration failed:",
+        pushError.message
+    );
+}
+
     return {
       data: sessionData,
       error: null,
@@ -338,5 +389,18 @@ export async function signInWithFacebook() {
 }
 
 export async function signOut() {
-  return supabase.auth.signOut();
+    const { error } = await removeCurrentPushToken();
+
+    if (error) {
+        console.error(
+            "Push token removal failed:",
+            error.message
+        );
+
+        return { error };
+    }
+
+    return supabase.auth.signOut({
+        scope: "local",
+    });
 }

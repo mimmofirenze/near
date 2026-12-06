@@ -187,9 +187,12 @@ const changeLanguage = async (language: string) => {
     const { error } = await signOut();
 
     if (error) {
-      console.error(error.message);
-      return;
-    }
+    Alert.alert(
+        t("settings.error"),
+        error.message
+    );
+    return;
+}
 
     router.replace("/");
   };
