@@ -235,7 +235,8 @@
   "password": "Contraseña",
   "confirmPassword": "Confirmar contraseña",
   "newPassword": "Nueva contraseña",
-  "confirmNewPassword": "Confirmar nueva contraseña"
+  "confirmNewPassword": "Confirmar nueva contraseña",
+  "country": "País"
 }
 
 }

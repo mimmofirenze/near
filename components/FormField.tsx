@@ -13,18 +13,20 @@ type FormFieldProps = {
   width?: DimensionValue;
   error?: string;
   children: ReactNode;
+  marginBottom?: number;
 };
 
 export default function FormField({
   label,
   width = "100%",
+  marginBottom = 20,
   error,
   children,
 }: FormFieldProps) {
   const { theme } = useAppTheme();
 
   return (
-    <View style={[styles.field, { width }]}>
+    <View style={[styles.field, { width, marginBottom }]}>
       <Text style={[styles.label, { color: theme.text }]}>
         {label}
       </Text>
@@ -40,7 +42,6 @@ export default function FormField({
 
 const styles = StyleSheet.create({
   field: {
-    marginBottom: 20,
     gap: 6,
   },
 

@@ -32,6 +32,8 @@ import Skeleton from "../components/Skeleton";
 
 import { useTranslation } from "react-i18next";
 
+import FormField from "../components/FormField";
+
 function countryCodeToFlag(countryCode: string) {
   if (countryCode.length !== 2) {
     return "🌍";
@@ -512,40 +514,51 @@ if (loading) {
             </Text>
           </Pressable>
 
-          <TextInput
-            value={firstName}
-            onChangeText={setFirstName}
-            maxLength={20}
-            placeholder={t("editProfile.firstName")}
-            placeholderTextColor="#888"
-            style={{
-              borderWidth: 1,
-              borderColor: theme.text,
-              color: theme.text,
-              padding: 14,
-              borderRadius: 12,
-              fontFamily: "alanRegular",
-            }}
-          />
+          <FormField
+            label={t("fields.firstName")}
+            marginBottom={0}
+          >
+            <TextInput
+              value={firstName}
+              onChangeText={setFirstName}
+              maxLength={20}
+              accessibilityLabel={t("fields.firstName")}
+              style={{
+                borderWidth: 1,
+                borderColor: theme.text,
+                color: theme.text,
+                padding: 14,
+                borderRadius: 12,
+                fontFamily: "alanRegular",
+              }}
+            />
+          </FormField>
 
-          <TextInput
-            value={username}
-            onChangeText={setUsername}
-            maxLength={20}
-            placeholder={t("editProfile.username")}
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholderTextColor="#888"
-            style={{
-              borderWidth: 1,
-              borderColor: theme.text,
-              color: theme.text,
-              padding: 14,
-              borderRadius: 12,
-              fontFamily: "alanRegular",
-            }}
-          />
-
+          <FormField
+            label={t("editProfile.username")}
+            marginBottom={0}
+          >
+            <TextInput
+              value={username}
+              onChangeText={setUsername}
+              maxLength={20}
+              accessibilityLabel={t("editProfile.username")}
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={{
+                borderWidth: 1,
+                borderColor: theme.text,
+                color: theme.text,
+                padding: 14,
+                borderRadius: 12,
+                fontFamily: "alanRegular",
+              }}
+            />
+          </FormField>
+          <FormField
+            label={t("fields.country")}
+            marginBottom={0}
+          >
           <Pressable
             onPress={() =>
               setCountryPickerVisible(true)
@@ -572,6 +585,7 @@ if (loading) {
                 : t("editProfile.selectCountry")}
             </Text>
           </Pressable>
+          </FormField>
 
           <CountryPicker
             countryCode={countryCode ?? "IT"}
@@ -687,24 +701,28 @@ if (loading) {
             translation="common"
           />
 
-          <TextInput
-            value={bio}
-            onChangeText={setBio}
-            maxLength={150}
-            placeholder={t("editProfile.bio")}
-            multiline
-            placeholderTextColor="#888"
-            style={{
-              borderWidth: 1,
-              borderColor: theme.text,
-              color: theme.text,
-              padding: 14,
-              borderRadius: 12,
-              minHeight: 100,
-              textAlignVertical: "top",
-              fontFamily: "alanRegular",
-            }}
-          />
+          <FormField
+            label={t("editProfile.bio")}
+            marginBottom={0}
+          >
+            <TextInput
+              value={bio}
+              onChangeText={setBio}
+              maxLength={150}
+              accessibilityLabel={t("editProfile.bio")}
+              multiline
+              style={{
+                borderWidth: 1,
+                borderColor: theme.text,
+                color: theme.text,
+                padding: 14,
+                borderRadius: 12,
+                minHeight: 100,
+                textAlignVertical: "top",
+                fontFamily: "alanRegular",
+              }}
+            />
+          </FormField>
 
           {errorMessage ? (
             <Text style={{ color: "red" }}>
