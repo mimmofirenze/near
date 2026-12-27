@@ -8,6 +8,8 @@ import {
     useWindowDimensions,
 } from "react-native";
 
+import FormField from "../components/FormField";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as Linking from "expo-linking";
@@ -164,31 +166,27 @@ export default function ForgotPasswordScreen() {
             {t("forgotPassword.description")}
           </Text>
 
-          <TextInput
-            style={[
+          <FormField
+            label={t("fields.email")}
+            width={inputWidth}
+            error={emailError}
+          >
+            <TextInput
+              style={[
                 styles.input,
-                { width: inputWidth },
-                emailError
-                    ? styles.inputError
-                    : null,
-            ]}
-            placeholder={t("login.email")}
-            placeholderTextColor="#8F8F8F"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            value={email}
-            onChangeText={(text) => {
-              setEmail(text);
-              setEmailError("");
-            }}
-          />
-
-          {emailError ? (
-            <Text style={styles.errorText}>
-              {emailError}
-            </Text>
-          ) : null}
+                emailError ? styles.inputError : null,
+              ]}
+              accessibilityLabel={t("fields.email")}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={email}
+              onChangeText={(text) => {
+                setEmail(text);
+                setEmailError("");
+              }}
+            />
+          </FormField>
 
           <Pressable
             style={[

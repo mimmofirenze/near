@@ -10,6 +10,8 @@ import {
     BackHandler,
 } from "react-native";
 
+import FormField from "../components/FormField";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect  } from "expo-router";
 import * as Linking from "expo-linking";
@@ -372,114 +374,92 @@ useFocusEffect(
             {t("resetPassword.description")}
           </Text>
 
-          <View
-              style={[
-                  styles.passwordContainer,
-                  { width: inputWidth },
-                  passwordError
-                      ? styles.inputError
-                      : null,
-              ]}
+          <FormField
+            label={t("fields.newPassword")}
+            width={inputWidth}
           >
-            <TextInput
+            <View
               style={[
+                styles.passwordContainer,
+                passwordError ? styles.inputError : null,
+              ]}
+            >
+              <TextInput
+                style={[
                   styles.passwordInput,
                   { paddingLeft: passwordPadding },
-              ]}
-              placeholder={t("resetPassword.newPassword")}
-              placeholderTextColor="#8F8F8F"
-              secureTextEntry={
-                !showPassword
-              }
-              value={password}
-              onChangeText={(text) => {
-                setPassword(text);
-                setPasswordError("");
-              }}
-            />
-
-            <Pressable
-              style={styles.eyeButton}
-              onPress={() =>
-                setShowPassword(
-                  !showPassword
-                )
-              }
-              hitSlop={10}
-            >
-              <Ionicons
-                name={
-                  showPassword
-                    ? "eye-off-outline"
-                    : "eye-outline"
-                }
-                size={22}
-                color="#707070"
+                ]}
+                accessibilityLabel={t("fields.newPassword")}
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  setPasswordError("");
+                }}
               />
-            </Pressable>
-          </View>
 
-          <View
-              style={[
-                  styles.passwordContainer,
-                  { width: inputWidth },
-                  passwordError
-                      ? styles.inputError
-                      : null,
-                  {
-                      marginTop: 12,
-                  },
-              ]}
+              <Pressable
+                style={styles.eyeButton}
+                onPress={() => setShowPassword(!showPassword)}
+                hitSlop={10}
+              >
+                <Ionicons
+                  name={
+                    showPassword
+                      ? "eye-off-outline"
+                      : "eye-outline"
+                  }
+                  size={22}
+                  color="#707070"
+                />
+              </Pressable>
+            </View>
+          </FormField>
+
+          <FormField
+            label={t("fields.confirmNewPassword")}
+            width={inputWidth}
+            error={passwordError}
           >
-            <TextInput
+            <View
               style={[
+                styles.passwordContainer,
+                passwordError ? styles.inputError : null,
+              ]}
+            >
+              <TextInput
+                style={[
                   styles.passwordInput,
                   { paddingLeft: passwordPadding },
-              ]}
-              placeholder={t("resetPassword.confirmPassword")}
-              placeholderTextColor="#8F8F8F"
-              secureTextEntry={
-                !showConfirmPassword
-              }
-              value={confirmPassword}
-              onChangeText={(text) => {
-                setConfirmPassword(
-                  text
-                );
-                setPasswordError("");
-              }}
-            />
-
-            <Pressable
-              style={styles.eyeButton}
-              onPress={() =>
-                setShowConfirmPassword(
-                  !showConfirmPassword
-                )
-              }
-              hitSlop={10}
-            >
-              <Ionicons
-                name={
-                  showConfirmPassword
-                    ? "eye-off-outline"
-                    : "eye-outline"
-                }
-                size={22}
-                color="#707070"
+                ]}
+                accessibilityLabel={t("fields.confirmNewPassword")}
+                secureTextEntry={!showConfirmPassword}
+                value={confirmPassword}
+                onChangeText={(text) => {
+                  setConfirmPassword(text);
+                  setPasswordError("");
+                }}
               />
-            </Pressable>
-          </View>
 
-          {passwordError ? (
-            <Text
-              style={
-                styles.errorText
-              }
-            >
-              {passwordError}
-            </Text>
-          ) : null}
+              <Pressable
+                style={styles.eyeButton}
+                onPress={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
+                hitSlop={10}
+              >
+                <Ionicons
+                  name={
+                    showConfirmPassword
+                      ? "eye-off-outline"
+                      : "eye-outline"
+                  }
+                  size={22}
+                  color="#707070"
+                />
+              </Pressable>
+            </View>
+          </FormField>
 
           <Pressable
             style={[
