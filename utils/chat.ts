@@ -373,7 +373,8 @@ export function subscribeToMessages(
 }
 
 export async function markConversationRead(
-  conversationId: string
+  conversationId: string,
+  readAt: string = new Date().toISOString()
 ) {
   const {
     data: { user },
@@ -389,14 +390,76 @@ export async function markConversationRead(
   }
 
   const { error } = await supabase
-    .from("conversation_members")
-    .update({
-      last_read_at: new Date().toISOString(),
-    })
-    .eq("conversation_id", conversationId)
-    .eq("user_id", user.id);
+  .from("conversation_members")
+  .update({
+    last_read_at: readAt,
+  })
+  .eq("conversation_id", conversationId)
+  .eq("user_id", user.id)
+  .or(`last_read_at.is.null,last_read_at.lt.${readAt}`);
 
   return { error };
+}
+
+export function subscribeToConversationRead(
+  conversationId: string,
+  friendId: string,
+  onRead: (readAt: string | null) => void
+) {
+  let disposed = false;
+
+  const refresh = async () => {
+    const { data, error } = await supabase
+      .from("conversation_members")
+      .select("last_read_at")
+      .eq("conversation_id", conversationId)
+      .eq("user_id", friendId)
+      .maybeSingle();
+
+    if (!disposed && !error) {
+      onRead(data?.last_read_at ?? null);
+    }
+  };
+
+  const channel = supabase
+    .channel(`chat-read-${conversationId}-${friendId}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "conversation_members",
+        filter: `conversation_id=eq.${conversationId}`,
+      },
+      (payload) => {
+        if (
+          !disposed &&
+          payload.new.user_id === friendId
+        ) {
+          onRead(payload.new.last_read_at ?? null);
+        }
+      }
+    )
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        void refresh();
+      }
+    });
+
+  const appStateSubscription =
+    AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        void refresh();
+      }
+    });
+
+  void refresh();
+
+  return () => {
+    disposed = true;
+    appStateSubscription.remove();
+    void supabase.removeChannel(channel);
+  };
 }
 
 export async function getConversationFriend(

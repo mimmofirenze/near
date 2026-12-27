@@ -33,6 +33,7 @@ import {
   markConversationRead,
   sendMessage,
   subscribeToMessages,
+  subscribeToConversationRead,
 } from "../../utils/chat";
 
 import type {
@@ -275,6 +276,7 @@ const LIST_CONTENT_STYLE = {
 type MessageBubbleProps = {
   message: ChatMessage;
   mine: boolean;
+  read: boolean;
   isDark: boolean;
   textColor: string;
   locale: string;
@@ -292,6 +294,7 @@ type MessageBubbleProps = {
 const MessageBubble = memo(function MessageBubble({
   message,
   mine,
+  read,
   isDark,
   textColor,
   locale,
@@ -410,12 +413,16 @@ const MessageBubble = memo(function MessageBubble({
               size={14}
               color="#FCA5A5"
             />
-          ) : message.delivered_at ? (
-            <Ionicons
-              name="checkmark-done"
-              size={15}
-              color="rgba(255,255,255,0.85)"
-            />
+              ) : message.delivered_at || read ? (
+                <Ionicons
+                  name="checkmark-done"
+                  size={15}
+                  color={
+                    read
+                      ? "#86EFAC"
+                      : "rgba(255,255,255,0.85)"
+                  }
+                />
           ) : (
             <Ionicons
               name="checkmark"
@@ -460,17 +467,36 @@ const memoryChat = memoryCacheKey
     )
   : null;
 
-  useFocusEffect(
+const [chatFocused, setChatFocused] = useState(false);
+
+const [appIsActive, setAppIsActive] = useState(
+  AppState.currentState === "active"
+);
+
+useFocusEffect(
   useCallback(() => {
     if (!id) return;
 
+    setChatFocused(true);
     setActiveConversationId(id);
 
     return () => {
+      setChatFocused(false);
       setActiveConversationId(null);
     };
   }, [id])
 );
+
+useEffect(() => {
+  const subscription = AppState.addEventListener(
+    "change",
+    (state) => {
+      setAppIsActive(state === "active");
+    }
+  );
+
+  return () => subscription.remove();
+}, []);
 
   const { theme, colorScheme } = useAppTheme();
 
@@ -484,6 +510,29 @@ const memoryChat = memoryCacheKey
     useState<ChatUser | null>(
       () => memoryChat?.friend ?? null
     );
+const [friendReadAt, setFriendReadAt] =
+  useState<string | null>(null);
+
+useEffect(() => {
+  setFriendReadAt(null);
+
+  if (!id || !friend?.id) return;
+
+  return subscribeToConversationRead(
+    id,
+    friend.id,
+    (readAt) => {
+      if (!readAt) return;
+
+      setFriendReadAt((previous) =>
+        !previous ||
+        Date.parse(readAt) > Date.parse(previous)
+          ? readAt
+          : previous
+      );
+    }
+  );
+}, [id, friend?.id]);
 
   const [chatCacheKey, setChatCacheKey] =
     useState<string | null>(null);
@@ -500,6 +549,57 @@ const memoryChat = memoryCacheKey
   const [sending, setSending] = useState(false);
   const [loadingMore, setLoadingMore] =
     useState(false);
+
+const latestIncomingAt = useMemo(() => {
+  if (!currentUserId || !id) return null;
+
+  return messages.reduce<string | null>(
+    (latest, message) => {
+      if (
+        message.sender_id === currentUserId ||
+        message.conversation_id !== id ||
+        message.local_status
+      ) {
+        return latest;
+      }
+
+      return !latest ||
+        Date.parse(message.created_at) > Date.parse(latest)
+        ? message.created_at
+        : latest;
+    },
+    null
+  );
+}, [messages, currentUserId, id]);
+
+useEffect(() => {
+  if (
+    !id ||
+    !currentUserId ||
+    !chatFocused ||
+    !appIsActive ||
+    AppState.currentState !== "active" ||
+    loading ||
+    !latestIncomingAt
+  ) {
+    return;
+  }
+
+  void markConversationRead(id, latestIncomingAt)
+    .then(({ error }) => {
+      if (error) {
+        console.warn("Read receipt failed:", error.message);
+      }
+    })
+    .catch(console.warn);
+}, [
+  id,
+  currentUserId,
+  chatFocused,
+  appIsActive,
+  loading,
+  latestIncomingAt,
+]);
 
 const [replyingToMessage, setReplyingToMessage] =
   useState<ChatMessage | null>(null);
@@ -822,8 +922,6 @@ const loadChat = async () => {
       );
     }
 
-    await markConversationRead(id);
-
   } catch (error) {
     console.log(
       "LOAD CHAT CACHE ERROR:",
@@ -906,7 +1004,6 @@ useEffect(() => {
 
   const handleIncoming = async (message: ChatMessage) => {
     addMessage(message);
-    await markConversationRead(id);
   };
 
   const subscribe = () => {
@@ -1127,7 +1224,6 @@ if (error) {
 
 if (message) {
   addMessage(message);
-  await markConversationRead(id);
 }
 
 if (currentUserId) {
@@ -1262,6 +1358,12 @@ const renderItem = useCallback(
       <MessageBubble
         message={message}
         mine={message.sender_id === currentUserId}
+          read={
+            message.sender_id === currentUserId &&
+            friendReadAt !== null &&
+            Date.parse(message.created_at) <=
+              Date.parse(friendReadAt)
+          }
         isDark={isDark}
         textColor={theme.text}
         locale={i18n.resolvedLanguage ?? "en"}
@@ -1277,6 +1379,7 @@ const renderItem = useCallback(
     colorScheme,
     theme.text,
     currentUserId,
+    friendReadAt,
     friend?.first_name,
     i18n.resolvedLanguage,
     t,
