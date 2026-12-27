@@ -90,3 +90,77 @@ export async function setNearbyNotifications(value: boolean) {
     );
   }
 }
+
+export type LocationPrecision =
+  | "precise"
+  | "approximate";
+
+export async function getLocationPrecision(): Promise<LocationPrecision> {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError) {
+    throw userError;
+  }
+
+  if (!user) {
+    throw new Error("No authenticated user.");
+  }
+
+  const { data, error } = await supabase
+    .from("user_locations")
+    .select("location_precision")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return data?.location_precision === "approximate"
+    ? "approximate"
+    : "precise";
+}
+
+export async function setLocationPrecision(
+  value: LocationPrecision
+) {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError) {
+    throw userError;
+  }
+
+  if (!user) {
+    throw new Error("No authenticated user.");
+  }
+
+  const { error } = await supabase
+    .from("user_locations")
+    .upsert(
+      {
+        user_id: user.id,
+        location_precision: value,
+
+        ...(value === "precise"
+          ? {
+              latitude: null,
+              longitude: null,
+              accuracy: null,
+            }
+          : {}),
+      },
+      {
+        onConflict: "user_id",
+      }
+    );
+
+  if (error) {
+    throw error;
+  }
+}

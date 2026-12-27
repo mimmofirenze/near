@@ -68,7 +68,10 @@
   "locationSharingOffDescription": "Attiva la condivisione della posizione prima di abilitare la posizione in background.",
   "backgroundLocationError": "Impossibile attivare la posizione in background.",
   "error": "Errore",
-  "cancel": "Annulla"
+  "cancel": "Annulla",
+  "approximateLocation": "Posizione approssimativa",
+  "approximateLocationDescription": "Condividi un'area approssimativa anziché la tua posizione precisa.",
+  "locationPrecisionUnavailable": "Impossibile caricare o aggiornare la preferenza. Riapri le impostazioni per riprovare."
 },
 
 "friends": {

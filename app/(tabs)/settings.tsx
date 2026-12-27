@@ -1,12 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   getNearSettings,
   setShareLocation as saveShareLocation,
   setBackgroundLocation as saveBackgroundLocation,
   setNearbyNotifications as saveNearbyNotifications,
+  getLocationPrecision,
+  setLocationPrecision as saveLocationPrecision,
+  type LocationPrecision,
 } from "../../utils/settings";
 
 import {
@@ -17,6 +20,7 @@ import {
 } from "../../utils/location";
 
 import {
+  ActivityIndicator,
   Alert,
   Pressable,
   Linking,
@@ -82,6 +86,15 @@ const changeLanguage = async (language: string) => {
   const [settingsLoaded, setSettingsLoaded] =
     useState(false);
 
+  const [locationPrecision, setLocationPrecision] =
+  useState<LocationPrecision | null>(null);
+
+  const [precisionLoading, setPrecisionLoading] =
+    useState(true);
+
+  const [precisionSaving, setPrecisionSaving] =
+    useState(false);
+
   useEffect(() => {
     const loadSettings = async () => {
       try {
@@ -109,26 +122,67 @@ const changeLanguage = async (language: string) => {
     loadSettings();
   }, []);
 
+  useFocusEffect(
+  useCallback(() => {
+    let active = true;
+
+    setPrecisionLoading(true);
+    setLocationPrecision(null);
+
+    getLocationPrecision()
+      .then((precision) => {
+        if (active) {
+          setLocationPrecision(precision);
+        }
+      })
+      .catch((error) => {
+        console.error(
+          "Could not load location precision:",
+          error
+        );
+      })
+      .finally(() => {
+        if (active) {
+          setPrecisionLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [])
+);
+
   const handleShareLocationChange = async (
   value: boolean
 ) => {
-  console.log("SHARE SWITCH CHANGED:", value);
   setShareLocation(value);
 
   await saveShareLocation(value);
 
   if (!value) {
-    setBackgroundLocation(false);
-
-    await saveBackgroundLocation(false);
-
     await stopBackgroundLocationTracking();
-
-    console.log("ABOUT TO CLEAR LOCATION");
 
     await clearCurrentUserSharedLocation();
 
     return;
+  }
+
+  // Restore background tracking if previously enabled.
+  if (backgroundLocation) {
+    const { started, error } =
+      await startBackgroundLocationTracking();
+
+    if (error || !started) {
+      setBackgroundLocation(false);
+      await saveBackgroundLocation(false);
+
+      Alert.alert(
+        t("settings.backgroundLocation"),
+        error?.message ??
+          t("settings.backgroundLocationError")
+      );
+    }
   }
 
   const { error } =
@@ -139,6 +193,46 @@ const changeLanguage = async (language: string) => {
       "Location",
       error.message
     );
+  }
+};
+
+const handleLocationPrecisionChange = async (
+  approximate: boolean
+) => {
+  if (
+    locationPrecision === null ||
+    precisionSaving
+  ) {
+    return;
+  }
+
+  const nextPrecision: LocationPrecision =
+    approximate ? "approximate" : "precise";
+
+  if (nextPrecision === locationPrecision) {
+    return;
+  }
+
+  setPrecisionSaving(true);
+
+  try {
+    await saveLocationPrecision(nextPrecision);
+
+    setLocationPrecision(nextPrecision);
+  } catch (error) {
+    console.error(
+      "Could not save location precision:",
+      error
+    );
+
+    setLocationPrecision(null);
+
+    Alert.alert(
+      t("settings.error"),
+      t("settings.locationPrecisionUnavailable")
+    );
+  } finally {
+    setPrecisionSaving(false);
   }
 };
 
@@ -380,6 +474,77 @@ const confirmDeleteAccount = () => {
             />
 
             <View style={styles.settingRow}>
+  <View style={styles.settingInfo}>
+    <Ionicons
+      name="locate-outline"
+      size={24}
+      color={theme.text}
+    />
+
+    <View style={styles.settingTextContainer}>
+      <Text
+        style={[
+          styles.settingTitle,
+          { color: theme.text },
+        ]}
+      >
+        {t("settings.approximateLocation")}
+      </Text>
+
+      <Text
+        style={[
+          styles.settingDescription,
+          { color: theme.text },
+        ]}
+      >
+        {!precisionLoading && locationPrecision === null
+          ? t("settings.locationPrecisionUnavailable")
+          : t("settings.approximateLocationDescription")}
+      </Text>
+    </View>
+  </View>
+
+  {precisionLoading ? (
+    <ActivityIndicator color={theme.text} />
+  ) : locationPrecision !== null ? (
+    <Switch
+  value={shareLocation && locationPrecision === "approximate"}
+  onValueChange={handleLocationPrecisionChange}
+  disabled={
+    !settingsLoaded ||
+    !shareLocation ||
+    precisionSaving
+  }
+  accessibilityLabel={t("settings.approximateLocation")}
+  accessibilityHint={t(
+    "settings.approximateLocationDescription"
+  )}
+  trackColor={{
+    false: shareLocation ? "#767577" : "#D1D5DB",
+    true: "#81B0FF",
+  }}
+  thumbColor={
+    !shareLocation
+      ? "#E5E7EB"
+      : locationPrecision === "approximate"
+        ? "#2563EB"
+        : "#F4F3F4"
+  }
+  ios_backgroundColor={
+    shareLocation ? "#767577" : "#D1D5DB"
+  }
+/>
+  ) : null}
+</View>
+
+<View
+  style={[
+    styles.divider,
+    { backgroundColor: theme.text },
+  ]}
+/>
+
+            <View style={styles.settingRow}>
               <View style={styles.settingInfo}>
                 <Ionicons
                   name="navigate-outline"
@@ -413,17 +578,22 @@ const confirmDeleteAccount = () => {
               </View>
 
               <Switch
-                value={backgroundLocation}
+                value={shareLocation && backgroundLocation}
                 onValueChange={handleBackgroundLocationChange}
                 disabled={!settingsLoaded || !shareLocation}
                 trackColor={{
-                  false: "#767577",
+                  false: shareLocation ? "#767577" : "#D1D5DB",
                   true: "#81B0FF",
                 }}
                 thumbColor={
-                  backgroundLocation
-                    ? "#2563EB"
-                    : "#F4F3F4"
+                  !shareLocation
+                    ? "#E5E7EB"
+                    : backgroundLocation
+                      ? "#2563EB"
+                      : "#F4F3F4"
+                }
+                ios_backgroundColor={
+                  shareLocation ? "#767577" : "#D1D5DB"
                 }
               />
             </View>

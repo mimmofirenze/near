@@ -68,7 +68,10 @@
   "locationSharingOffDescription": "Activez le partage de position avant d'activer la localisation en arrière-plan.",
   "backgroundLocationError": "Impossible d'activer la localisation en arrière-plan.",
   "error": "Erreur",
-  "cancel": "Annuler"
+  "cancel": "Annuler",
+  "approximateLocation": "Position approximative",
+  "approximateLocationDescription": "Partagez une zone approximative plutôt que votre position précise.",
+  "locationPrecisionUnavailable": "Impossible de charger ou de modifier la préférence. Rouvrez les paramètres pour réessayer."
 },
 
 "friends": {

@@ -67,7 +67,10 @@
   "locationSharingOffDescription": "Turn on location sharing before enabling background location.",
   "backgroundLocationError": "Could not enable background location.",
   "error": "Error",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "approximateLocation": "Approximate location",
+  "approximateLocationDescription": "Share an approximate area instead of your precise location.",
+  "locationPrecisionUnavailable": "Could not load or update your preference. Reopen Settings to try again."
 },
 
 "friends": {

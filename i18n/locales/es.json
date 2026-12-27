@@ -67,7 +67,10 @@
   "locationSharingOffDescription": "Activa la ubicación compartida antes de habilitar la ubicación en segundo plano.",
   "backgroundLocationError": "No se pudo activar la ubicación en segundo plano.",
   "error": "Error",
-  "cancel": "Cancelar"
+  "cancel": "Cancelar",
+  "approximateLocation": "Ubicación aproximada",
+  "approximateLocationDescription": "Comparte un área aproximada en lugar de tu ubicación precisa.",
+  "locationPrecisionUnavailable": "No se pudo cargar o actualizar la preferencia. Vuelve a abrir los ajustes para intentarlo de nuevo."
 },
 
 "friends": {
