@@ -2,7 +2,11 @@ import {
   Stack,
   router,
   useRootNavigationState,
+  useSegments,
 } from "expo-router";
+
+import { startMessageDeliveryReceipts } from "../utils/chat";
+
 import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
@@ -55,6 +59,20 @@ function RootNavigator() {
   const [hasSession, setHasSession] =
   useState<boolean | null>(null);
 
+const [sessionUserId, setSessionUserId] =
+  useState<string | null>(null);
+
+const segments = useSegments();
+
+const isSignedInRoute = [
+  "(tabs)",
+  "chat",
+  "user",
+  "edit-profile",
+  "qr",
+  "qr-scanner",
+].includes(segments[0] ?? "");
+
 const rootNavigationState =
   useRootNavigationState();
 
@@ -63,8 +81,9 @@ useEffect(() => {
     data: { subscription },
   } = supabase.auth.onAuthStateChange(
     (_event, session) => {
-      setHasSession(session !== null);
-    }
+  setHasSession(session !== null);
+  setSessionUserId(session?.user.id ?? null);
+}
   );
 
   return () => subscription.unsubscribe();
@@ -85,6 +104,24 @@ useEffect(() => {
     void SplashScreen.hideAsync();
   }
 }, [hasSession]);
+
+useEffect(() => {
+  if (
+    hasSession !== true ||
+    !sessionUserId ||
+    !rootNavigationState?.key ||
+    !isSignedInRoute
+  ) {
+    return;
+  }
+
+  return startMessageDeliveryReceipts(sessionUserId);
+}, [
+  hasSession,
+  sessionUserId,
+  rootNavigationState?.key,
+  isSignedInRoute,
+]);
 
 useEffect(() => {
   if (

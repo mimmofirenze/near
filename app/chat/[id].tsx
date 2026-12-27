@@ -712,6 +712,8 @@ useEffect(() => {
                 ? {
                     ...existing,
                     ...message,
+                    delivered_at:
+                      message.delivered_at ?? existing.delivered_at,
                     local_status: undefined,
                   }
                 : existing

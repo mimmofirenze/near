@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { AppState } from "react-native";
 
 export type ChatMessage = {
   id: string;
@@ -216,6 +217,91 @@ export async function markMessageDelivered(
   return { error };
 }
 
+export function startMessageDeliveryReceipts(
+    userId: string
+) {
+    let disposed = false;
+    let syncing = false;
+    let needsSync = false;
+
+    const syncDelivery = async () => {
+        if (
+            disposed ||
+            AppState.currentState !== "active"
+        ) {
+            return;
+        }
+
+        needsSync = true;
+
+        if (syncing) return;
+
+        syncing = true;
+
+        try {
+            while (
+                needsSync &&
+                !disposed &&
+                AppState.currentState === "active"
+            ) {
+                needsSync = false;
+
+                const { error } = await supabase.rpc(
+                    "mark_pending_messages_delivered"
+                );
+
+                if (error) {
+                    console.warn(
+                        "Message delivery sync failed:",
+                        error.message
+                    );
+                    break;
+                }
+            }
+        } catch (error) {
+            console.warn("Delivery sync failed:", error);
+        } finally {
+            syncing = false;
+        }
+    };
+
+    const channel = supabase
+        .channel(`message-delivery-${userId}`)
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "messages",
+            },
+            (payload) => {
+                if (payload.new.sender_id !== userId) {
+                    void syncDelivery();
+                }
+            }
+        )
+        .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+                void syncDelivery();
+            }
+        });
+
+    const appStateSubscription =
+        AppState.addEventListener("change", (state) => {
+            if (state === "active") {
+                void syncDelivery();
+            }
+        });
+
+    void syncDelivery();
+
+    return () => {
+        disposed = true;
+        appStateSubscription.remove();
+        void supabase.removeChannel(channel);
+    };
+}
+
 let messageChannelCounter = 0;
 
 export function subscribeToMessages(
@@ -238,10 +324,6 @@ export function subscribeToMessages(
 
         if (!newMessage.reply_to_message_id) {
           onMessage(newMessage);
-
-          await markMessageDelivered(
-            newMessage.id
-          );
 
           return;
         }
@@ -269,9 +351,6 @@ export function subscribeToMessages(
               }
             : null,
         });
-        await markMessageDelivered(
-          newMessage.id
-        );
       }
     )
     .on(
