@@ -802,54 +802,65 @@ useEffect(() => {
           ) : null
         )}
 
-        {friendLocations.map(
-          (friend, index) => (
-            <Marker
-              key={friend.user_id}
-              coordinate={{
-                latitude: friend.latitude,
-                longitude: friend.longitude,
+        {friendLocations.map((friend, index) => (
+          <Marker
+            key={friend.user_id}
+            coordinate={{
+              latitude: friend.latitude,
+              longitude: friend.longitude,
+            }}
+            anchor={{ x: 0.5, y: 0.5 }}
+            onPress={(event) => {
+              event.stopPropagation();
+              handleFriendMarkerPress(friend);
+            }}
+            tracksViewChanges
+            zIndex={10 + index}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                borderWidth: 3,
+
+                borderColor:
+                  FRIEND_MARKER_COLORS[
+                    index % FRIEND_MARKER_COLORS.length
+                  ],
+
+                backgroundColor: theme.background,
+
+                justifyContent: "center",
+                alignItems: "center",
+
+                shadowColor: "#000000",
+                shadowOpacity: 0.25,
+                shadowRadius: 4,
+                shadowOffset: {
+                  width: 0,
+                  height: 2,
+                },
+                elevation: 8,
               }}
-              onPress={(event) => {
-                event.stopPropagation();
-                handleFriendMarkerPress(friend);
-              }}
-              tracksViewChanges
-              zIndex={10 + index}
             >
-              <View
+              <Image
+                source={
+                  friend.profile.avatar_url
+                    ? { uri: friend.profile.avatar_url }
+                    : defaultAvatar
+                }
+                resizeMode="cover"
+                fadeDuration={0}
                 style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 15,
-                  backgroundColor:
-                    friend.location_precision === "approximate"
-                      ? "rgba(255,255,255,0.35)"
-                      : FRIEND_MARKER_COLORS[
-                          index % FRIEND_MARKER_COLORS.length
-                        ],
-
-                  borderWidth: 3,
-
-                  borderColor:
-                    friend.location_precision === "approximate"
-                      ? FRIEND_MARKER_COLORS[
-                          index % FRIEND_MARKER_COLORS.length
-                        ]
-                      : "#FFFFFF",
-                  shadowColor: "#000000",
-                  shadowOpacity: 0.25,
-                  shadowRadius: 4,
-                  shadowOffset: {
-                    width: 0,
-                    height: 2,
-                  },
-                  elevation: 8,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 17,
                 }}
               />
-            </Marker>
-          )
-        )}
+            </View>
+          </Marker>
+        ))}
       </ClusteredMapView>
 
       {selectedFriend ? (
