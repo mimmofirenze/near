@@ -1,6 +1,7 @@
 import { supabase } from "../lib/supabase";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
+import { stopBackgroundLocationTracking } from "./location";
 
 import {
     registerAndSavePushToken,
@@ -388,19 +389,48 @@ if (pushError) {
   }
 }
 
+let backgroundCleanupInProgress:
+  Promise<void> | null = null;
+
+export function cleanupBackgroundLocation() {
+  if (!backgroundCleanupInProgress) {
+    backgroundCleanupInProgress =
+      stopBackgroundLocationTracking()
+        .then(({ error }) => {
+          if (error) {
+            console.error(
+              "Could not stop background tracking:",
+              error.message
+            );
+          }
+        })
+        .finally(() => {
+          backgroundCleanupInProgress = null;
+        });
+  }
+
+  return backgroundCleanupInProgress;
+}
+
 export async function signOut() {
-    const { error } = await removeCurrentPushToken();
+  const { error } = await removeCurrentPushToken();
 
-    if (error) {
-        console.error(
-            "Push token removal failed:",
-            error.message
-        );
+  if (error) {
+    console.error(
+      "Push token removal failed:",
+      error.message
+    );
 
-        return { error };
-    }
+    return { error };
+  }
 
-    return supabase.auth.signOut({
-        scope: "local",
-    });
+  const result = await supabase.auth.signOut({
+    scope: "local",
+  });
+
+  if (!result.error) {
+  await cleanupBackgroundLocation();
+}
+
+  return result;
 }

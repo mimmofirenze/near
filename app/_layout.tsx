@@ -1,8 +1,18 @@
-import { Stack, router } from "expo-router";
+import {
+  Stack,
+  router,
+  useRootNavigationState,
+} from "expo-router";
 import * as Notifications from "expo-notifications";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
+
+import { supabase } from "../lib/supabase";
+
+import {
+  cleanupBackgroundLocation,
+} from "../utils/auth";
 
 import "../tasks/backgroundLocation";
 
@@ -42,7 +52,48 @@ function RootNavigator() {
   const { theme, colorScheme } =
     useAppTheme();
 
+  const [hasSession, setHasSession] =
+  useState<boolean | null>(null);
+
+const rootNavigationState =
+  useRootNavigationState();
+
 useEffect(() => {
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange(
+    (_event, session) => {
+      setHasSession(session !== null);
+    }
+  );
+
+  return () => subscription.unsubscribe();
+}, []);
+
+useEffect(() => {
+  if (hasSession === false) {
+    void cleanupBackgroundLocation();
+
+    void Notifications
+      .clearLastNotificationResponseAsync()
+      .catch(console.error);
+  }
+}, [hasSession]);
+
+useEffect(() => {
+  if (hasSession !== null) {
+    void SplashScreen.hideAsync();
+  }
+}, [hasSession]);
+
+useEffect(() => {
+  if (
+    hasSession !== true ||
+    !rootNavigationState?.key
+  ) {
+    return;
+  }
+
   const handleNotificationResponse = (
     response: Notifications.NotificationResponse
   ) => {
@@ -106,7 +157,11 @@ useEffect(() => {
   return () => {
     subscription.remove();
   };
-}, []);
+}, [hasSession, rootNavigationState?.key]);
+
+if (hasSession === null) {
+  return null;
+}
 
   return (
     <>
@@ -127,24 +182,44 @@ useEffect(() => {
           },
         }}
       >
+        <Stack.Screen name="index" />
+
         <Stack.Screen
-          name="chat/[id]"
+          name="register"
           options={{
             animation: "slide_from_right",
           }}
         />
 
-        <Stack.Screen
-            name="register"
-            options={{ animation: "slide_from_right" }}
-        />
+        <Stack.Screen name="forgot-password" />
 
         <Stack.Screen
-            name="reset-password"
-            options={{
-                gestureEnabled: false,
-            }}
+          name="reset-password"
+          options={{
+            gestureEnabled: false,
+          }}
         />
+
+        <Stack.Screen name="auth/callback" />
+
+        <Stack.Protected guard={hasSession === true}>
+          <Stack.Screen name="(tabs)" />
+
+          <Stack.Screen
+            name="chat/[id]"
+            options={{
+              animation: "slide_from_right",
+            }}
+          />
+
+          <Stack.Screen name="user/[id]" />
+
+          <Stack.Screen name="edit-profile" />
+
+          <Stack.Screen name="qr" />
+
+          <Stack.Screen name="qr-scanner" />
+        </Stack.Protected>
 
       </Stack>
     </>
@@ -176,10 +251,6 @@ useEffect(() => {
 
   void restoreLanguage();
 }, []);
-
-  useEffect(() => {
-  if (fontsLoaded) SplashScreen.hideAsync();
-}, [fontsLoaded]);
 
   if (!fontsLoaded) {
     return null;
