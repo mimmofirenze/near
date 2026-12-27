@@ -141,6 +141,30 @@ function formatDistance(distanceMetres: number) {
   return `${(distanceMetres / 1000).toFixed(1)} km`;
 }
 
+function getApproximateRadius(
+  friend: FriendLocation
+) {
+  return Math.max(friend.accuracy ?? 0, 800);
+}
+
+function formatApproximateDistance(
+  distanceMetres: number,
+  radiusMetres: number
+) {
+  const minimum = Math.max(
+    0,
+    Math.floor(
+      (distanceMetres - radiusMetres) / 1000
+    )
+  );
+
+  const maximum = Math.ceil(
+    (distanceMetres + radiusMetres) / 1000
+  );
+
+  return `~${minimum}–${maximum} km`;
+}
+
 let backgroundSyncInFlight = false;
 let lastBackgroundSyncAt = 0;
 const BACKGROUND_SYNC_COOLDOWN_MS = 30_000;
@@ -429,6 +453,8 @@ const syncBackgroundTracking = async () => {
 
     if (updatedSelectedFriend) {
       setSelectedFriend(updatedSelectedFriend);
+    } else {
+      setSelectedFriend(null);
     }
   }, [friendLocations, selectedFriend?.user_id]);
 
@@ -752,6 +778,30 @@ useEffect(() => {
           />
         )}
 
+        {friendLocations.map((friend, index) =>
+          friend.location_precision === "approximate" ? (
+            <Circle
+              key={`approximate-${friend.user_id}`}
+              center={{
+                latitude: friend.latitude,
+                longitude: friend.longitude,
+              }}
+              radius={getApproximateRadius(friend)}
+              fillColor={`${
+                FRIEND_MARKER_COLORS[
+                  index % FRIEND_MARKER_COLORS.length
+                ]
+              }25`}
+              strokeColor={`${
+                FRIEND_MARKER_COLORS[
+                  index % FRIEND_MARKER_COLORS.length
+                ]
+              }80`}
+              strokeWidth={2}
+            />
+          ) : null
+        )}
+
         {friendLocations.map(
           (friend, index) => (
             <Marker
@@ -773,12 +823,20 @@ useEffect(() => {
                   height: 30,
                   borderRadius: 15,
                   backgroundColor:
-                    FRIEND_MARKER_COLORS[
-                      index %
-                        FRIEND_MARKER_COLORS.length
-                    ],
+                    friend.location_precision === "approximate"
+                      ? "rgba(255,255,255,0.35)"
+                      : FRIEND_MARKER_COLORS[
+                          index % FRIEND_MARKER_COLORS.length
+                        ],
+
                   borderWidth: 3,
-                  borderColor: "#FFFFFF",
+
+                  borderColor:
+                    friend.location_precision === "approximate"
+                      ? FRIEND_MARKER_COLORS[
+                          index % FRIEND_MARKER_COLORS.length
+                        ]
+                      : "#FFFFFF",
                   shadowColor: "#000000",
                   shadowOpacity: 0.25,
                   shadowRadius: 4,
@@ -915,10 +973,30 @@ useEffect(() => {
                   }}
                 >
                   {t("home.distanceAway", {
-                    distance: formatDistance(selectedFriendDistance),
+                    distance:
+                      selectedFriend.location_precision === "approximate"
+                        ? formatApproximateDistance(
+                            selectedFriendDistance,
+                            getApproximateRadius(selectedFriend)
+                          )
+                        : formatDistance(selectedFriendDistance),
                   })}
                 </Text>
               ) : null}
+              {selectedFriend.location_precision === "approximate" && (
+                <Text
+                  style={{
+                    color: theme.text,
+                    marginTop: 4,
+                    opacity: 0.65,
+                    fontSize: 14,
+                    fontFamily: "alanRegular",
+                    textAlign: isLargeText ? "center" : "left",
+                  }}
+                >
+                  {t("settings.approximateLocation")}
+                </Text>
+              )}
             </View>
           </View>
 

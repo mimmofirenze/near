@@ -379,6 +379,7 @@ export type FriendLocation = {
   latitude: number;
   longitude: number;
   accuracy: number | null;
+  location_precision: "precise" | "approximate";
   updated_at: string;
   profile: FriendLocationProfile;
 };
@@ -445,6 +446,7 @@ export async function getFriendLocations() {
       latitude,
       longitude,
       accuracy,
+      location_precision,
       updated_at,
       profile:profiles!user_locations_user_id_fkey (
         id,
