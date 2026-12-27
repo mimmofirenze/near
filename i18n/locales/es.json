@@ -215,7 +215,9 @@
   "updateError": "No se pudo actualizar tu contraseña. Inténtalo de nuevo.",
   "success": "Contraseña actualizada",
   "successDescription": "Tu contraseña se ha cambiado correctamente.",
-  "login": "Iniciar sesión"
+  "login": "Iniciar sesión",
+  "samePasswordTitle": "Elige una contraseña diferente",
+  "samePassword": "Tu nueva contraseña debe ser diferente de la actual."
 },
 
 "validation": {

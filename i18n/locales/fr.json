@@ -216,7 +216,9 @@
   "updateError": "Impossible de mettre à jour votre mot de passe. Veuillez réessayer.",
   "success": "Mot de passe mis à jour",
   "successDescription": "Votre mot de passe a été modifié avec succès.",
-  "login": "Se connecter"
+  "login": "Se connecter",
+  "samePasswordTitle": "Choisissez un autre mot de passe",
+  "samePassword": "Votre nouveau mot de passe doit être différent de votre mot de passe actuel."
 },
 
 "validation": {

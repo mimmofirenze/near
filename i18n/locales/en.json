@@ -215,7 +215,9 @@
   "updateError": "We couldn't update your password. Please try again.",
   "success": "Password updated",
   "successDescription": "Your password has been changed successfully.",
-  "login": "Log in"
+  "login": "Log in",
+  "samePasswordTitle": "Choose a different password",
+  "samePassword": "Your new password must be different from your current password."
 },
 
 "validation": {

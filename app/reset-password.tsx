@@ -236,6 +236,13 @@ useFocusEffect(
           });
 
         if (error) {
+              if (error.code === "same_password") {
+                    Alert.alert(
+                        t("resetPassword.samePasswordTitle"),
+                        t("resetPassword.samePassword")
+                    );
+                    return;
+                }
           console.error(
             "Update password error:",
             error.message

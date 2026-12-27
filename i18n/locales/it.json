@@ -216,7 +216,9 @@
   "updateError": "Impossibile aggiornare la password. Riprova.",
   "success": "Password aggiornata",
   "successDescription": "La tua password è stata modificata correttamente.",
-  "login": "Accedi"
+  "login": "Accedi",
+  "samePasswordTitle": "Scegli una password diversa",
+  "samePassword": "La nuova password deve essere diversa da quella attuale."
 },
 
 "validation": {
