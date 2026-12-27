@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { getMyConversations } from "../../utils/chat";
 
+import { AppState } from "react-native";
+
 export default function TabsLayout() {
 
   const { theme, colorScheme } =
@@ -15,6 +17,8 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
 
   const [unreadChats, setUnreadChats] = useState(0);
+
+  const [pendingRequests, setPendingRequests] = useState(0);
 
 useEffect(() => {
   let mounted = true;
@@ -68,6 +72,79 @@ useEffect(() => {
   return () => {
     mounted = false;
     supabase.removeChannel(channel);
+  };
+}, []);
+
+useEffect(() => {
+  let mounted = true;
+  let latestRequest = 0;
+
+  const loadPendingRequests = async () => {
+    const requestId = ++latestRequest;
+
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!mounted || requestId !== latestRequest) return;
+
+    if (!session) {
+      setPendingRequests(0);
+      return;
+    }
+
+    const { count, error } = await supabase
+      .from("friendships")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("receiver_id", session.user.id)
+      .eq("status", "pending");
+
+    if (
+      error ||
+      !mounted ||
+      requestId !== latestRequest
+    ) {
+      return;
+    }
+
+    setPendingRequests(count ?? 0);
+  };
+
+  void loadPendingRequests();
+
+  const channel = supabase
+    .channel(`friend-tab-badge-${Date.now()}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "friendships",
+      },
+      () => {
+        void loadPendingRequests();
+      }
+    )
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        void loadPendingRequests();
+      }
+    });
+
+  const appStateSubscription =
+    AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        void loadPendingRequests();
+      }
+    });
+
+  return () => {
+    mounted = false;
+    appStateSubscription.remove();
+    void supabase.removeChannel(channel);
   };
 }, []);
 
@@ -152,6 +229,22 @@ useEffect(() => {
           tabBarIcon: ({ color }) => (
             <Ionicons name="people-outline" color={color} size={30} />
           ),
+
+          tabBarBadge:
+            pendingRequests > 0
+              ? pendingRequests > 99
+                ? "99+"
+                : pendingRequests
+              : undefined,
+
+          tabBarBadgeStyle: {
+            backgroundColor: "#2563EB",
+            color: "#FFFFFF",
+            fontSize: 10,
+            minWidth: 18,
+            height: 18,
+            borderRadius: 9,
+          },
         }}
       />
 
