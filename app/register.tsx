@@ -9,6 +9,8 @@ import {
   useWindowDimensions
 } from "react-native";
 
+import FormField from "../components/FormField";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -208,140 +210,140 @@ const handleFacebookLogin = async () => {
           {t("register.welcome")}
         </Text>
 
-        <TextInput
-            style={[
-              styles.input,
-              { width: inputWidth },
-              firstNameError ? styles.inputError : null,
-            ]}
-            placeholder={t("register.firstName")}
-            placeholderTextColor="#8F8F8F"
-            autoCapitalize="words"
-            autoCorrect={false}
-            value={firstName}
-            maxLength={20}
-            onChangeText={(text) => {
-              setFirstName(text);
-              setFirstNameError("");
-            }}
-          />
-
-          {firstNameError ? (
-            <Text style={styles.errorText}>
-              {firstNameError}
-            </Text>
-          ) : null}
-
-          <TextInput
-            style={[
-              styles.input,
-              { width: inputWidth },
-              emailError ? styles.inputError : null,
-            ]}
-            placeholder={t("login.email")}
-            placeholderTextColor="#8F8F8F"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            value={email}
-            onChangeText={(text) => {
-              setEmail(text);
-              setEmailError("");
-            }}
-          />
-
-          {emailError ? (
-            <Text style={styles.errorText}>
-              {emailError}
-            </Text>
-          ) : null}
-
-          <View
-            style={[
-              styles.passwordContainer,
-              { width: inputWidth },
-              passwordError ? styles.inputError : null,
-            ]}
+        <FormField
+            label={t("fields.firstName")}
+            width={inputWidth}
+            error={firstNameError}
           >
             <TextInput
               style={[
-                  styles.passwordInput,
-                  { paddingLeft: passwordPadding },
+                styles.input,
+                firstNameError ? styles.inputError : null,
               ]}
-              placeholder={t("login.password")}
-              placeholderTextColor="#8F8F8F"
-              secureTextEntry={!showPassword}
-              value={password}
+              accessibilityLabel={t("fields.firstName")}
+              autoCapitalize="words"
+              autoCorrect={false}
+              value={firstName}
+              maxLength={20}
               onChangeText={(text) => {
-                setPassword(text);
-                setPasswordError("");
-                setConfirmPasswordError("");
+                setFirstName(text);
+                setFirstNameError("");
               }}
             />
+          </FormField>
 
-            <Pressable
-              style={styles.eyeButton}
-              onPress={() => setShowPassword(!showPassword)}
-              hitSlop={10}
-            >
-              <Ionicons
-                name={
-                  showPassword
-                    ? "eye-off-outline"
-                    : "eye-outline"
-                }
-                size={22}
-                color="#707070"
-              />
-            </Pressable>
-          </View>
-
-          {passwordError ? (
-            <Text style={styles.errorText}>
-              {passwordError}
-            </Text>
-          ) : null}
-
-          <View
-            style={[
-              styles.passwordContainer,
-              { width: inputWidth },
-              confirmPasswordError ? styles.inputError : null,
-            ]}
+          <FormField
+            label={t("fields.email")}
+            width={inputWidth}
+            error={emailError}
           >
             <TextInput
               style={[
-                  styles.passwordInput,
-                  { paddingLeft: passwordPadding },
+                styles.input,
+                emailError ? styles.inputError : null,
               ]}
-              placeholder={t("register.confirmPassword")}
-              placeholderTextColor="#8F8F8F"
-              secureTextEntry={!showConfirmPassword}
-              value={confirmPassword}
+              accessibilityLabel={t("fields.email")}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={email}
               onChangeText={(text) => {
-                setConfirmPassword(text);
-                setConfirmPasswordError("");
+                setEmail(text);
+                setEmailError("");
               }}
             />
+          </FormField>
 
-            <Pressable
-              style={styles.eyeButton}
-              onPress={() =>
-                setShowConfirmPassword(!showConfirmPassword)
-              }
-              hitSlop={10}
+          <FormField
+            label={t("fields.password")}
+            width={inputWidth}
+            error={passwordError}
+          >
+            <View
+              style={[
+                styles.passwordContainer,
+                passwordError ? styles.inputError : null,
+              ]}
             >
-              <Ionicons
-                name={
-                  showConfirmPassword
-                    ? "eye-off-outline"
-                    : "eye-outline"
-                }
-                size={22}
-                color="#707070"
+              <TextInput
+                style={[
+                  styles.passwordInput,
+                  { paddingLeft: passwordPadding },
+                ]}
+                accessibilityLabel={t("fields.password")}
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  setPasswordError("");
+                  setConfirmPasswordError("");
+                }}
               />
-            </Pressable>
-          </View>
+
+              <Pressable
+                style={styles.eyeButton}
+                onPress={() => setShowPassword(!showPassword)}
+                hitSlop={10}
+              >
+                <Ionicons
+                  name={
+                    showPassword
+                      ? "eye-off-outline"
+                      : "eye-outline"
+                  }
+                  size={22}
+                  color="#707070"
+                />
+              </Pressable>
+            </View>
+          </FormField>
+
+          <FormField
+            label={t("fields.confirmPassword")}
+            width={inputWidth}
+            error={confirmPasswordError}
+          >
+            <View
+              style={[
+                styles.passwordContainer,
+                confirmPasswordError
+                  ? styles.inputError
+                  : null,
+              ]}
+            >
+              <TextInput
+                style={[
+                  styles.passwordInput,
+                  { paddingLeft: passwordPadding },
+                ]}
+                accessibilityLabel={t("fields.confirmPassword")}
+                secureTextEntry={!showConfirmPassword}
+                value={confirmPassword}
+                onChangeText={(text) => {
+                  setConfirmPassword(text);
+                  setConfirmPasswordError("");
+                }}
+              />
+
+              <Pressable
+                style={styles.eyeButton}
+                onPress={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
+                hitSlop={10}
+              >
+                <Ionicons
+                  name={
+                    showConfirmPassword
+                      ? "eye-off-outline"
+                      : "eye-outline"
+                  }
+                  size={22}
+                  color="#707070"
+                />
+              </Pressable>
+            </View>
+          </FormField>
 
           {confirmPasswordError ? (
             <Text style={styles.errorText}>

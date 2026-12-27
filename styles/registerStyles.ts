@@ -28,13 +28,12 @@ export const styles = StyleSheet.create({
   },
 
   input: {
-      width: "70%",
+      width: "100%",
       minHeight: 40,
       paddingVertical: 8,
       backgroundColor: "#D9D9D9",
       borderRadius: 11,
       paddingHorizontal: 18,
-      marginBottom: 20,
       textAlign: "center",
       fontSize: 16,
       fontFamily: "alanRegular",
@@ -42,11 +41,10 @@ export const styles = StyleSheet.create({
   },
 
 passwordContainer: {
-    width: "70%",
+    width: "100%",
     minHeight: 40,
     backgroundColor: "#D9D9D9",
     borderRadius: 11,
-    marginBottom: 20,
     flexDirection: "row",
     alignItems: "center",
 },

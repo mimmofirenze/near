@@ -228,6 +228,15 @@
   "passwordMinLength": "La password deve contenere almeno 8 caratteri",
   "firstNameRequired": "Il nome è obbligatorio",
   "firstNameMinLength": "Il nome deve contenere almeno 2 caratteri"
+},
+
+"fields": {
+  "firstName": "Nome",
+  "email": "E-mail",
+  "password": "Password",
+  "confirmPassword": "Conferma password",
+  "newPassword": "Nuova password",
+  "confirmNewPassword": "Conferma nuova password"
 }
 
 }
