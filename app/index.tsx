@@ -1,12 +1,13 @@
-import { View, 
+import { 
+  View, 
   Image, 
   Text, 
   TextInput,
   Pressable,
   Modal,
   Keyboard, 
-  ScrollView
-
+  ScrollView,
+  useWindowDimensions
  } from 'react-native';
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -36,6 +37,8 @@ import { useLoginTransition } from "../contexts/loginTransitionContext";
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import FormField from "../components/FormField";
+
 let authFlowInProgress = false;
 
 
@@ -46,6 +49,17 @@ export default function LoginScreen() {
 
 const { theme, colorScheme } =
   useAppTheme();
+
+const { fontScale, width, height } = useWindowDimensions();
+
+const compactHeader = fontScale < 1.3 && width >= 350;
+const compactLayout = fontScale < 1.3 && height < 850;
+
+const inputWidth = fontScale >= 1.3
+  ? "100%"
+  : "70%";
+
+const passwordPadding = fontScale >= 1.3 ? 8 : 30;
 
 const logo = Logos[colorScheme ?? "light"];
 
@@ -232,7 +246,10 @@ const handleLogin = async () => {
 
       <ScrollView
     style={{ flex: 1 }}
-    contentContainerStyle={styles.container}
+    contentContainerStyle={[
+      styles.container,
+      compactLayout && { paddingVertical: 12 },
+    ]}
     keyboardShouldPersistTaps="handled"
     keyboardDismissMode="on-drag"
     automaticallyAdjustKeyboardInsets={true}
@@ -241,48 +258,80 @@ const handleLogin = async () => {
 
           
 <View
-    style={{
-        alignSelf: "flex-end",
-        marginBottom: 10,
-    }}
+  style={{
+    width: "100%",
+    alignItems: "center",
+  }}
 >
-  <Pressable
-    onPress={() => setLanguageModalVisible(true)}
-    accessibilityRole="button"
-    accessibilityLabel={t("language.select")}
-    style={{
-      flexDirection: "row",
-      alignItems: "center",
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: theme.text,
-      gap: 6,
-    }}
+  <View
+    style={
+      compactHeader
+        ? {
+            position: "absolute",
+            right: 0,
+            top: 0,
+            zIndex: 2,
+          }
+        : {
+            alignSelf: "flex-end",
+            marginBottom: 10,
+          }
+    }
   >
-    <Ionicons
-      name="globe-outline"
-      size={18}
-      color={theme.text}
-    />
-
-    <Text
-        style={{
-            color: theme.text,
-            fontWeight: "600",
-            flexShrink: 1,
-        }}
+    <Pressable
+      onPress={() => setLanguageModalVisible(true)}
+      accessibilityRole="button"
+      accessibilityLabel={t("language.select")}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: compactHeader ? 8 : 12,
+        paddingVertical: 8,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: theme.text,
+        gap: 5,
+      }}
     >
-      {i18n.resolvedLanguage?.toUpperCase() ?? "EN"}
-    </Text>
+      <Ionicons
+        name="globe-outline"
+        size={18}
+        color={theme.text}
+      />
 
-    <Ionicons
-      name="chevron-down"
-      size={16}
-      color={theme.text}
-    />
-  </Pressable>
+      <Text
+        style={{
+          color: theme.text,
+          fontWeight: "600",
+          flexShrink: 1,
+        }}
+      >
+        {i18n.resolvedLanguage?.toUpperCase() ?? "EN"}
+      </Text>
+
+      {!compactHeader && (
+        <Ionicons
+          name="chevron-down"
+          size={16}
+          color={theme.text}
+        />
+      )}
+    </Pressable>
+  </View>
+
+  <Image
+    source={logo}
+    style={[
+      styles.logo,
+      compactLayout && {
+        width: 130,
+        height: 92,
+        marginTop: 4,
+        marginBottom: 6,
+      },
+    ]}
+    resizeMode="contain"
+  />
 </View>
 
 <Modal
@@ -366,22 +415,19 @@ const handleLogin = async () => {
 </Pressable>
 </Modal>
 
-
-          <Image
-            source={logo}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-
           <Text style={[ styles.title, { color: theme.text }]}>{t("login.welcome")}</Text>
 
+                  <FormField
+          label={t("fields.email")}
+          width={inputWidth}
+          error={emailError}
+        >
           <TextInput
             style={[
               styles.input,
               emailError ? styles.inputError : null,
             ]}
-            placeholder="email"
-            placeholderTextColor="#8F8F8F"
+            accessibilityLabel={t("fields.email")}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -391,13 +437,13 @@ const handleLogin = async () => {
               setEmailError("");
             }}
           />
+        </FormField>
 
-          {emailError ? (
-            <Text style={styles.errorText}>
-              {emailError}
-            </Text>
-          ) : null}
-
+        <FormField
+          label={t("fields.password")}
+          width={inputWidth}
+          error={passwordError}
+        >
           <View
             style={[
               styles.passwordContainer,
@@ -405,9 +451,11 @@ const handleLogin = async () => {
             ]}
           >
             <TextInput
-              style={styles.passwordInput}
-              placeholder="password"
-              placeholderTextColor="#8F8F8F"
+              style={[
+                styles.passwordInput,
+                { paddingLeft: passwordPadding },
+              ]}
+              accessibilityLabel={t("fields.password")}
               secureTextEntry={!showPassword}
               value={password}
               onChangeText={(text) => {
@@ -432,6 +480,7 @@ const handleLogin = async () => {
               />
             </Pressable>
           </View>
+        </FormField>
 
           {passwordError ? (
             <Text style={[styles.errorText, styles.errorTextBottom]}>

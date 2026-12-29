@@ -39,7 +39,9 @@ export default function RegisterScreen() {
   const { theme, colorScheme } =
   useAppTheme();
 
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, height } = useWindowDimensions();
+
+  const compactLayout = fontScale < 1.3 && height < 850;
 
   const inputWidth = fontScale >= 1.3
       ? "100%"
@@ -194,7 +196,10 @@ const handleFacebookLogin = async () => {
 
     <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[
+          styles.container,
+          compactLayout && { paddingVertical: 12 },
+        ]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets={true}
@@ -205,6 +210,10 @@ const handleFacebookLogin = async () => {
           style={[
             styles.title,
             { color: theme.text },
+            compactLayout && {
+              marginTop: 12,
+              marginBottom: 16,
+            },
           ]}
         >
           {t("register.welcome")}
@@ -214,6 +223,7 @@ const handleFacebookLogin = async () => {
             label={t("fields.firstName")}
             width={inputWidth}
             error={firstNameError}
+            marginBottom={compactLayout ? 12 : 20}
           >
             <TextInput
               style={[
@@ -236,6 +246,7 @@ const handleFacebookLogin = async () => {
             label={t("fields.email")}
             width={inputWidth}
             error={emailError}
+            marginBottom={compactLayout ? 12 : 20}
           >
             <TextInput
               style={[
@@ -258,6 +269,7 @@ const handleFacebookLogin = async () => {
             label={t("fields.password")}
             width={inputWidth}
             error={passwordError}
+            marginBottom={compactLayout ? 12 : 20}
           >
             <View
               style={[
@@ -302,6 +314,7 @@ const handleFacebookLogin = async () => {
             label={t("fields.confirmPassword")}
             width={inputWidth}
             error={confirmPasswordError}
+            marginBottom={compactLayout ? 12 : 20}
           >
             <View
               style={[
