@@ -54,6 +54,8 @@ import { useLoginTransition } from "../../contexts/loginTransitionContext";
 
 import { useTranslation } from "react-i18next";
 
+import { Image as CachedImage } from "expo-image";
+
 
 const DEFAULT_NEARBY_RADIUS_METERS = 500;
 
@@ -844,14 +846,17 @@ useEffect(() => {
                 elevation: 8,
               }}
             >
-              <Image
+              <CachedImage
                 source={
                   friend.profile.avatar_url
                     ? { uri: friend.profile.avatar_url }
                     : defaultAvatar
                 }
-                resizeMode="cover"
-                fadeDuration={0}
+                placeholder={defaultAvatar}
+                cachePolicy="memory-disk"
+                contentFit="cover"
+                placeholderContentFit="cover"
+                transition={0}
                 style={{
                   width: 34,
                   height: 34,
@@ -919,16 +924,16 @@ useEffect(() => {
                 gap: isLargeText ? 12 : 0,
             }}
           >
-            <Image
+            <CachedImage
               source={
                 selectedFriend.profile.avatar_url
-                  ? {
-                      uri:
-                        selectedFriend.profile
-                          .avatar_url,
-                    }
+                  ? { uri: selectedFriend.profile.avatar_url }
                   : defaultAvatar
               }
+              placeholder={defaultAvatar}
+              cachePolicy="memory-disk"
+              contentFit="cover"
+              transition={0}
               style={{
                 width: 62,
                 height: 62,
