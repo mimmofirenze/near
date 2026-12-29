@@ -131,7 +131,6 @@ const changeLanguage = async (language: string) => {
     let active = true;
 
     setPrecisionLoading(true);
-    setLocationPrecision(null);
 
     getLocationPrecision()
       .then((precision) => {
@@ -140,6 +139,10 @@ const changeLanguage = async (language: string) => {
         }
       })
       .catch((error) => {
+
+        if (active) {
+          setLocationPrecision(null);
+        }
         console.error(
           "Could not load location precision:",
           error
@@ -205,7 +208,8 @@ const handleLocationPrecisionChange = async (
 ) => {
   if (
     locationPrecision === null ||
-    precisionSaving
+    precisionSaving ||
+    precisionLoading
   ) {
     return;
   }
@@ -508,7 +512,7 @@ const confirmDeleteAccount = () => {
     </View>
   </View>
 
-  {precisionLoading ? (
+  {precisionLoading && locationPrecision === null ? (
     <ActivityIndicator color={theme.text} />
   ) : locationPrecision !== null ? (
     <Switch
@@ -517,7 +521,8 @@ const confirmDeleteAccount = () => {
   disabled={
     !settingsLoaded ||
     !shareLocation ||
-    precisionSaving
+    precisionSaving ||
+    precisionLoading
   }
   accessibilityLabel={t("settings.approximateLocation")}
   accessibilityHint={t(
