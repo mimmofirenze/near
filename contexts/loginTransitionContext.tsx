@@ -18,6 +18,7 @@ type LoginTransitionContextType = {
   start: () => void; // show the animation over the whole app
   cancel: () => void; // hide it immediately (e.g. wrong password)
   markHomeReady: () => void; // the screen underneath calls this when loaded
+  isTransitionVisible: boolean;
 };
 
 const LoginTransitionContext =
@@ -25,6 +26,7 @@ const LoginTransitionContext =
     start: () => {},
     cancel: () => {},
     markHomeReady: () => {},
+    isTransitionVisible: false,
   });
 
 export function LoginTransitionProvider({
@@ -46,10 +48,15 @@ export function LoginTransitionProvider({
   const cancel = useCallback(() => setVisible(false), []);
   const markHomeReady = useCallback(() => setHomeReady(true), []);
 
-  const value = useMemo(
-    () => ({ start, cancel, markHomeReady }),
-    [start, cancel, markHomeReady]
-  );
+const value = useMemo(
+  () => ({
+    start,
+    cancel,
+    markHomeReady,
+    isTransitionVisible: visible,
+  }),
+  [start, cancel, markHomeReady, visible]
+);
 
   return (
     <LoginTransitionContext.Provider value={value}>

@@ -237,6 +237,29 @@
   "newPassword": "New password",
   "confirmNewPassword": "Confirm new password",
   "country": "Country"
+},
+
+"onboarding": {
+  "skip": "Skip",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Let's go!",
+  "replay": "Replay tutorial",
+  "progress": "Step {{current}} of {{total}}",
+  "welcomeTitle": "Welcome to Near!",
+  "welcomeDescription": "Stay connected with your friends, wherever life takes you.",
+  "friendsTitle": "Find your friends",
+  "friendsDescription": "Search for friends or connect by scanning their QR code.",
+  "nearbyTitle": "Who's nearby?",
+  "nearbyDescription": "Discover friends around you and receive notifications when they are nearby.",
+  "privacyTitle": "Your location, your choice",
+  "privacyDescription": "Choose whether to share your precise or approximate location, and control background sharing in Settings.",
+  "chatTitle": "Say hi!",
+  "chatDescription": "Chat with your friends and make plans to meet.",
+  "profileTitle": "Your profile",
+  "profileDescription": "Customize your profile, share your QR code and display the countries you have visited.",
+  "settingsTitle": "Your settings",
+  "settingsDescription": "Manage location sharing, privacy, notifications, language and appearance."
 }
 
 }

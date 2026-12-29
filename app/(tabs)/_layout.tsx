@@ -9,6 +9,8 @@ import { getMyConversations } from "../../utils/chat";
 
 import { AppState } from "react-native";
 
+import { OnboardingProvider } from "../../contexts/onboardingContext";
+
 export default function TabsLayout() {
 
   const { theme, colorScheme } =
@@ -149,6 +151,7 @@ useEffect(() => {
 }, []);
 
   return (
+    <OnboardingProvider tabBarHeight={70 + insets.bottom}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -257,5 +260,6 @@ useEffect(() => {
         }}
       />
     </Tabs>
+    </OnboardingProvider>
   );
 }

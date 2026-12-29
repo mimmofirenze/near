@@ -238,6 +238,29 @@
   "newPassword": "Nuova password",
   "confirmNewPassword": "Conferma nuova password",
   "country": "Paese"
+},
+
+"onboarding": {
+  "skip": "Salta",
+  "back": "Indietro",
+  "next": "Avanti",
+  "finish": "Iniziamo!",
+  "replay": "Rivedi il tutorial",
+  "progress": "Passaggio {{current}} di {{total}}",
+  "welcomeTitle": "Benvenuto su Near!",
+  "welcomeDescription": "Resta in contatto con i tuoi amici, ovunque ti porti la vita.",
+  "friendsTitle": "Trova i tuoi amici",
+  "friendsDescription": "Cerca i tuoi amici o aggiungili scansionando il loro codice QR.",
+  "nearbyTitle": "Chi è nelle vicinanze?",
+  "nearbyDescription": "Scopri gli amici intorno a te e ricevi notifiche quando sono vicini.",
+  "privacyTitle": "La tua posizione, la tua scelta",
+  "privacyDescription": "Scegli se condividere la posizione esatta o approssimativa e gestisci la condivisione in background nelle impostazioni.",
+  "chatTitle": "Dì ciao!",
+  "chatDescription": "Chatta con i tuoi amici e organizza un incontro.",
+  "profileTitle": "Il tuo profilo",
+  "profileDescription": "Personalizza il tuo profilo, condividi il tuo codice QR e mostra i paesi che hai visitato.",
+  "settingsTitle": "Le tue impostazioni",
+  "settingsDescription": "Gestisci la condivisione della posizione, la privacy, le notifiche, la lingua e l'aspetto."
 }
 
 }

@@ -45,6 +45,8 @@ import {
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { useOnboarding } from "../../contexts/onboardingContext";
+
 export default function Settings() {
   const {
     theme,
@@ -53,6 +55,8 @@ export default function Settings() {
   } = useAppTheme();
 
 const { t, i18n } = useTranslation();
+
+const { showTutorial } = useOnboarding();
 
 const [languageModalVisible, setLanguageModalVisible] =
   useState(false);
@@ -892,6 +896,35 @@ const confirmDeleteAccount = () => {
           >
             {t("settings.support")}
           </Text>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.logoutButton,
+              pressed && styles.logoutButtonPressed,
+              {
+                backgroundColor: theme.background,
+                borderColor: "#2563EB",
+                marginBottom: 12,
+              },
+            ]}
+            onPress={showTutorial}
+            accessibilityRole="button"
+          >
+            <Ionicons
+              name="help-circle-outline"
+              size={22}
+              color="#2563EB"
+            />
+
+            <Text
+              style={[
+                styles.logoutButtonText,
+                { color: "#2563EB" },
+              ]}
+            >
+              {t("onboarding.replay")}
+            </Text>
+          </Pressable>
 
           <Pressable
             style={({ pressed }) => [
