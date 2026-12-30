@@ -10,6 +10,7 @@ import {
   getLocationPrecision,
   setLocationPrecision as saveLocationPrecision,
   type LocationPrecision,
+  getCachedLocationPrecision
 } from "../../utils/settings";
 
 import {
@@ -96,6 +97,9 @@ const changeLanguage = async (language: string) => {
   const [precisionLoading, setPrecisionLoading] =
     useState(true);
 
+  const [precisionCacheChecked, setPrecisionCacheChecked] =
+    useState(false);
+
   const [precisionSaving, setPrecisionSaving] =
     useState(false);
 
@@ -126,33 +130,49 @@ const changeLanguage = async (language: string) => {
     loadSettings();
   }, []);
 
-  useFocusEffect(
+useFocusEffect(
   useCallback(() => {
     let active = true;
 
     setPrecisionLoading(true);
 
-    getLocationPrecision()
-      .then((precision) => {
+    const loadPrecision = async () => {
+      try {
+        const cached = await getCachedLocationPrecision();
+
+        if (!active) return;
+
+        if (cached !== null) {
+          setLocationPrecision(
+            (previous) => previous ?? cached
+          );
+        }
+
+        setPrecisionCacheChecked(true);
+
+        const precision = await getLocationPrecision();
+
         if (active) {
           setLocationPrecision(precision);
         }
-      })
-      .catch((error) => {
-
-        if (active) {
-          setLocationPrecision(null);
-        }
+      } catch (error) {
         console.error(
           "Could not load location precision:",
           error
         );
-      })
-      .finally(() => {
+
         if (active) {
+          setLocationPrecision(null);
+        }
+      } finally {
+        if (active) {
+          setPrecisionCacheChecked(true);
           setPrecisionLoading(false);
         }
-      });
+      }
+    };
+
+    void loadPrecision();
 
     return () => {
       active = false;
@@ -513,7 +533,9 @@ const confirmDeleteAccount = () => {
   </View>
 
   {precisionLoading && locationPrecision === null ? (
-    <ActivityIndicator color={theme.text} />
+  precisionCacheChecked
+    ? <ActivityIndicator color={theme.text} />
+    : null
   ) : locationPrecision !== null ? (
     <Switch
   value={shareLocation && locationPrecision === "approximate"}

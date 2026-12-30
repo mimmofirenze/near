@@ -95,6 +95,45 @@ export type LocationPrecision =
   | "precise"
   | "approximate";
 
+const locationPrecisionCacheKey = (userId: string) =>
+  `near:location-precision:${userId}`;
+
+export async function getCachedLocationPrecision():
+  Promise<LocationPrecision | null> {
+  try {
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.getSession();
+
+    if (error || !session) return null;
+
+    const value = await AsyncStorage.getItem(
+      locationPrecisionCacheKey(session.user.id)
+    );
+
+    return value === "precise" || value === "approximate"
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function cacheLocationPrecision(
+  userId: string,
+  value: LocationPrecision
+) {
+  try {
+    await AsyncStorage.setItem(
+      locationPrecisionCacheKey(userId),
+      value
+    );
+  } catch (error) {
+    console.warn("Could not cache location precision:", error);
+  }
+}
+
 export async function getLocationPrecision(): Promise<LocationPrecision> {
   const {
     data: { user },
@@ -119,9 +158,14 @@ export async function getLocationPrecision(): Promise<LocationPrecision> {
     throw error;
   }
 
-  return data?.location_precision === "approximate"
+  const precision: LocationPrecision =
+  data?.location_precision === "approximate"
     ? "approximate"
     : "precise";
+
+await cacheLocationPrecision(user.id, precision);
+
+return precision;
 }
 
 export async function setLocationPrecision(
@@ -163,4 +207,5 @@ export async function setLocationPrecision(
   if (error) {
     throw error;
   }
+await cacheLocationPrecision(user.id, value);
 }
