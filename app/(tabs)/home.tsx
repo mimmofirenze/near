@@ -55,6 +55,7 @@ import { useLoginTransition } from "../../contexts/loginTransitionContext";
 import { useTranslation } from "react-i18next";
 
 import { Image as CachedImage } from "expo-image";
+import { useOnboarding } from "../../contexts/onboardingContext";
 
 
 const DEFAULT_NEARBY_RADIUS_METERS = 500;
@@ -200,6 +201,12 @@ export default function Home() {
   useAppTheme();
 
   const { t, i18n } = useTranslation();
+
+  const {
+    tutorialVisible,
+    homeTargets,
+    notifyHomeLayout,
+  } = useOnboarding();
 
   const { fontScale, width, height } = useWindowDimensions();
 
@@ -580,6 +587,13 @@ useEffect(() => {
 
   return () => clearTimeout(timeout);
 }, [friendId, friendLocations]);
+
+  useEffect(() => {
+    if (tutorialVisible) {
+      setSelectedFriend(null);
+      setShowRadiusSelector(false);
+    }
+  }, [tutorialVisible]);
 
   if (loadingLocation && !coordinates) {
     return (
@@ -1168,6 +1182,9 @@ useEffect(() => {
         }}
       >
       <Pressable
+        ref={homeTargets.radius}
+        collapsable={false}
+        onLayout={notifyHomeLayout}
         onPress={() =>
           setShowRadiusSelector((current) => !current)
         }
@@ -1195,6 +1212,12 @@ useEffect(() => {
           color="#2563EB"
         />
       </Pressable>
+      <View
+        ref={homeTargets.mapControls}
+        collapsable={false}
+        onLayout={notifyHomeLayout}
+        style={{ gap: 12 }}
+      >
         <Pressable
           onPress={handleOverview}
           style={({ pressed }) => ({
@@ -1250,6 +1273,7 @@ useEffect(() => {
             color="#2563EB"
           />
         </Pressable>
+        </View>
       </View>
 
       {locationError ? (

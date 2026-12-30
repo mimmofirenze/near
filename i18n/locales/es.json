@@ -257,9 +257,13 @@
   "chatTitle": "¡Saluda!",
   "chatDescription": "Chatea con tus amigos y organiza un encuentro.",
   "profileTitle": "Tu perfil",
-  "profileDescription": "Personaliza tu perfil, comparte tu código QR y muestra los países que has visitado.",
+  "profileDescription": "Personaliza tu perfil, actualiza tu foto y muestra los países que has visitado.",
   "settingsTitle": "Tus ajustes",
-  "settingsDescription": "Gestiona la ubicación compartida, la privacidad, las notificaciones, el idioma y la apariencia."
+  "settingsDescription": "Gestiona la ubicación compartida, la privacidad, las notificaciones, el idioma y la apariencia.",
+  "radiusTitle": "Radio de notificaciones",
+  "radiusDescription": "Elige a qué distancia quieres recibir una notificación cuando un amigo esté cerca.",
+  "mapControlsTitle": "Explora el mapa",
+  "mapControlsDescription": "Usa el botón del mapa para alejar la vista y el botón de ubicación para volver a tu posición. Estos controles no cambian el radio de notificaciones."
 }
 
 }

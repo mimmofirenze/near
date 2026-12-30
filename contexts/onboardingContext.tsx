@@ -5,6 +5,8 @@ import {
   useState,
   useCallback,
   type ReactNode,
+  useRef,
+  useMemo
 } from "react";
 
 import { View } from "react-native";
@@ -14,15 +16,26 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { supabase } from "../lib/supabase";
 import { useLoginTransition } from "./loginTransitionContext";
-import OnboardingTutorial from "../components/OnboardingTutorial";
+import OnboardingTutorial, {
+  type TutorialHomeTargets,
+} from "../components/OnboardingTutorial";
 
 type OnboardingContextType = {
   showTutorial: () => void;
+  tutorialVisible: boolean;
+  homeTargets: TutorialHomeTargets;
+  notifyHomeLayout: () => void;
 };
 
 const OnboardingContext =
   createContext<OnboardingContextType>({
     showTutorial: () => {},
+    tutorialVisible: false,
+    homeTargets: {
+      radius: { current: null },
+      mapControls: { current: null },
+    },
+    notifyHomeLayout: () => {},
   });
 
 export function OnboardingProvider({
@@ -33,6 +46,24 @@ export function OnboardingProvider({
   tabBarHeight: number;
 }) {
   const { isTransitionVisible } = useLoginTransition();
+
+const radiusRef = useRef<View>(null);
+const mapControlsRef = useRef<View>(null);
+
+const homeTargets = useMemo(
+  () => ({
+    radius: radiusRef,
+    mapControls: mapControlsRef,
+  }),
+  []
+);
+
+const [homeLayoutVersion, setHomeLayoutVersion] =
+  useState(0);
+
+const notifyHomeLayout = useCallback(() => {
+  setHomeLayoutVersion((previous) => previous + 1);
+}, []);
 
   const segments = useSegments();
 
@@ -141,7 +172,12 @@ const tutorialVisible =
 
   return (
     <OnboardingContext.Provider
-      value={{ showTutorial }}
+      value={{
+        showTutorial,
+        tutorialVisible,
+        homeTargets,
+        notifyHomeLayout,
+      }}
     >
       <View style={{ flex: 1 }}>
         <View
@@ -163,6 +199,8 @@ const tutorialVisible =
             onFinish={() => {
               void finishTutorial();
             }}
+            homeTargets={homeTargets}
+            homeLayoutVersion={homeLayoutVersion}
           />
         ) : null}
       </View>

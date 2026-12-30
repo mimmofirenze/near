@@ -258,9 +258,13 @@
   "chatTitle": "Dites bonjour !",
   "chatDescription": "Discutez avec vos amis et organisez une rencontre.",
   "profileTitle": "Votre profil",
-  "profileDescription": "Personnalisez votre profil, partagez votre code QR et affichez les pays que vous avez visités.",
+  "profileDescription": "Personnalise ton profil, modifie ta photo et affiche les pays que tu as visités.",
   "settingsTitle": "Vos paramètres",
-  "settingsDescription": "Gérez le partage de position, la confidentialité, les notifications, la langue et l'apparence."
+  "settingsDescription": "Gérez le partage de position, la confidentialité, les notifications, la langue et l'apparence.",
+  "radiusTitle": "Rayon de notification",
+  "radiusDescription": "Choisis à quelle distance tu souhaites recevoir une notification lorsqu'un ami se trouve à proximité.",
+  "mapControlsTitle": "Explore la carte",
+  "mapControlsDescription": "Utilise le bouton de la carte pour dézoomer et le bouton de localisation pour revenir à ta position. Ces contrôles ne modifient pas le rayon de notification."
 }
 
 }
