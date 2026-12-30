@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 
 import {
   getNearSettings,
@@ -21,7 +21,6 @@ import {
 } from "../../utils/location";
 
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   Linking,
@@ -97,11 +96,17 @@ const changeLanguage = async (language: string) => {
   const [precisionLoading, setPrecisionLoading] =
     useState(true);
 
-  const [precisionCacheChecked, setPrecisionCacheChecked] =
-    useState(false);
+const [pendingPrecision, setPendingPrecision] =
+  useState<LocationPrecision | null>(null);
 
-  const [precisionSaving, setPrecisionSaving] =
-    useState(false);
+const precisionSaving = pendingPrecision !== null;
+const displayedPrecision = pendingPrecision ?? locationPrecision;
+
+const precisionVerifiedRef = useRef(false);
+const precisionSavingRef = useRef(false);
+
+const precisionRefreshRef =
+  useRef<Promise<LocationPrecision> | null>(null);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -134,25 +139,38 @@ useFocusEffect(
   useCallback(() => {
     let active = true;
 
-    setPrecisionLoading(true);
+    if (precisionSavingRef.current) return;
+
+    if (!precisionVerifiedRef.current) {
+      setPrecisionLoading(true);
+    }
 
     const loadPrecision = async () => {
+      let refresh: Promise<LocationPrecision> | null = null;
+
       try {
-        const cached = await getCachedLocationPrecision();
+        if (!precisionVerifiedRef.current) {
+          const cached = await getCachedLocationPrecision();
 
-        if (!active) return;
+          if (!active) return;
 
-        if (cached !== null) {
-          setLocationPrecision(
-            (previous) => previous ?? cached
-          );
+          if (cached !== null) {
+            setLocationPrecision(
+              (previous) => previous ?? cached
+            );
+          }
         }
 
-        setPrecisionCacheChecked(true);
+        refresh =
+          precisionRefreshRef.current ??
+          getLocationPrecision();
 
-        const precision = await getLocationPrecision();
+        precisionRefreshRef.current = refresh;
 
-        if (active) {
+        const precision = await refresh;
+
+        if (active && !precisionSavingRef.current) {
+          precisionVerifiedRef.current = true;
           setLocationPrecision(precision);
         }
       } catch (error) {
@@ -161,12 +179,16 @@ useFocusEffect(
           error
         );
 
-        if (active) {
+        if (active && !precisionSavingRef.current) {
+          precisionVerifiedRef.current = false;
           setLocationPrecision(null);
         }
       } finally {
-        if (active) {
-          setPrecisionCacheChecked(true);
+        if (precisionRefreshRef.current === refresh) {
+          precisionRefreshRef.current = null;
+        }
+
+        if (active && !precisionSavingRef.current) {
           setPrecisionLoading(false);
         }
       }
@@ -227,9 +249,11 @@ const handleLocationPrecisionChange = async (
   approximate: boolean
 ) => {
   if (
+    !shareLocation ||
+    !settingsLoaded ||
     locationPrecision === null ||
-    precisionSaving ||
-    precisionLoading
+    !precisionVerifiedRef.current ||
+    precisionSavingRef.current
   ) {
     return;
   }
@@ -241,11 +265,17 @@ const handleLocationPrecisionChange = async (
     return;
   }
 
-  setPrecisionSaving(true);
+  precisionSavingRef.current = true;
+  setPendingPrecision(nextPrecision);
 
   try {
+    if (precisionRefreshRef.current) {
+      await precisionRefreshRef.current.catch(() => {});
+    }
+
     await saveLocationPrecision(nextPrecision);
 
+    precisionVerifiedRef.current = true;
     setLocationPrecision(nextPrecision);
   } catch (error) {
     console.error(
@@ -253,6 +283,7 @@ const handleLocationPrecisionChange = async (
       error
     );
 
+    precisionVerifiedRef.current = false;
     setLocationPrecision(null);
 
     Alert.alert(
@@ -260,7 +291,9 @@ const handleLocationPrecisionChange = async (
       t("settings.locationPrecisionUnavailable")
     );
   } finally {
-    setPrecisionSaving(false);
+    precisionSavingRef.current = false;
+    setPendingPrecision(null);
+    setPrecisionLoading(false);
   }
 };
 
@@ -525,26 +558,23 @@ const confirmDeleteAccount = () => {
           { color: theme.text },
         ]}
       >
-        {!precisionLoading && locationPrecision === null
-          ? t("settings.locationPrecisionUnavailable")
-          : t("settings.approximateLocationDescription")}
+        {t("settings.approximateLocationDescription")}
       </Text>
     </View>
   </View>
 
-  {precisionLoading && locationPrecision === null ? (
-  precisionCacheChecked
-    ? <ActivityIndicator color={theme.text} />
-    : null
-  ) : locationPrecision !== null ? (
-    <Switch
-  value={shareLocation && locationPrecision === "approximate"}
+  <Switch
+  value={
+    shareLocation &&
+    displayedPrecision === "approximate"
+  }
   onValueChange={handleLocationPrecisionChange}
   disabled={
     !settingsLoaded ||
     !shareLocation ||
     precisionSaving ||
-    precisionLoading
+    precisionLoading ||
+    locationPrecision === null
   }
   accessibilityLabel={t("settings.approximateLocation")}
   accessibilityHint={t(
@@ -557,7 +587,7 @@ const confirmDeleteAccount = () => {
   thumbColor={
     !shareLocation
       ? "#E5E7EB"
-      : locationPrecision === "approximate"
+      : displayedPrecision === "approximate"
         ? "#2563EB"
         : "#F4F3F4"
   }
@@ -565,7 +595,6 @@ const confirmDeleteAccount = () => {
     shareLocation ? "#767577" : "#D1D5DB"
   }
 />
-  ) : null}
 </View>
 
 <View
